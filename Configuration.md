@@ -1,0 +1,91 @@
+# Configuration
+
+Configuration has two parts: create a managed website connection in Scouts
+Online, then copy its values into WordPress.
+
+## Create the managed website connection
+
+1. Sign in at [login.scouting.nl](https://login.scouting.nl).
+2. Open **Managed websites** and choose **Add OpenID Connect connection**.
+3. Enter a recognizable name for the WordPress site.
+4. Set the **Redirect URI** to the exact WordPress home URL, including `https://` and the trailing slash. For example: `https://example.org/`.
+5. Set the **Post Logout Redirect URI** to the same public URL unless the site uses a different approved destination.
+6. Choose the scopes the website needs. At minimum select `openid`, `membership`, `profile`, and `email`.
+7. Select the organizations that may log in. Enable suborganizations only when that access is intended.
+8. Enable the PKCE code challenge.
+9. Save the connection, open its details, and copy the Client ID, Client Secret, and selected scopes.
+
+The redirect URI must match the URL produced by WordPress exactly. Changes to
+the WordPress home URL, host name, scheme, or trailing slash require a matching
+change in Scouts Online.
+
+## Configure OIDC settings in WordPress
+
+Open **Scouting OIDC > Settings** and complete the **OpenID Connect Settings**
+section.
+
+| Setting | Required | Guidance |
+| --- | --- | --- |
+| Client ID | Yes | Copy the value from the managed website connection. |
+| Client Secret | Yes | Copy the secret from the managed website connection. The stored value is not shown again. Leave the field blank when saving unrelated changes to keep the existing secret. |
+| Scopes | Yes | Enter scopes separated by spaces. The plugin accepts `openid`, `membership`, `profile`, `email`, `address`, and `phone`. |
+
+### Scope selection
+
+| Scope | Required | Used for |
+| --- | --- | --- |
+| `openid` | Yes | OpenID Connect authentication. |
+| `membership` | Yes | The SOL member ID used as the local WordPress username. |
+| `profile` | Yes | Name, locale, profile URL, and optional birthdate and gender. |
+| `email` | Yes | Local WordPress email address. |
+| `address` | When address storage is enabled | Optional local or WooCommerce address fields. |
+| `phone` | When phone storage is enabled | Optional local or WooCommerce phone field. |
+
+The scope set in WordPress and the scope set on the managed website connection
+must agree. The Site Health page reports missing required scopes and enabled
+profile features without the required scope.
+
+## General settings
+
+The **General Settings** section controls how the plugin manages local accounts.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| Set display name | Full name | Uses the full name, first name, or last name received from SOL. |
+| Store birthdate to local profile | Disabled | Stores the birthdate claim in user metadata. |
+| Store gender to local profile | Disabled | Stores the gender claim in user metadata. |
+| Store phone number to local profile | Disabled | Stores phone data; requires the `phone` scope. |
+| Store address to local profile | Disabled | Stores address data; requires the `address` scope. |
+| Use WooCommerce phone number and address fields | Disabled | Stores enabled phone and address data in WooCommerce fields when WooCommerce is installed. |
+| Allow new user accounts | Enabled | Creates a local WordPress user after a successful SOL login when no matching SOL member ID exists. |
+| When an email already exists | Add plus addressing | Adds the SOL member ID to the local part of the email address, or stops account creation when configured to error. |
+| Redirect only SOL users | Enabled | Applies the configured post-login redirect only to SOL users. |
+| After a successful login redirect user to | Frontpage | Chooses no change, the front page, dashboard, or a custom URL. |
+| URL to custom redirect | Empty | A same-site path used only when the custom redirect mode is selected. |
+| Enable debug logs | Disabled | Saves debug messages in the plugin log table; with `WP_DEBUG`, logs are also mirrored to the WordPress or PHP error log. |
+| Log retention | 30 days | Sets daily log cleanup retention between 1 and 3650 days. |
+
+## User account behavior
+
+The plugin uses the SOL member ID as the WordPress username and binds the local
+account to the provider's OIDC subject. This subject binding prevents a different
+SOL identity from signing in to an account that happens to have the same member
+ID.
+
+When automatic creation is disabled, a successful provider login only signs in
+when an appropriately bound local account already exists. Create the account
+first or enable automatic creation according to your account-management policy.
+
+## Post-login redirects
+
+The general post-login setting affects normal OIDC logins. The `redirect_back`
+attribute on either shortcode overrides it for the login initiated through that
+shortcode. See [Redirect back](Shortcodes#redirect-back).
+
+## Validate the configuration
+
+1. Save the settings.
+2. Open **Tools > Site Health**.
+3. Resolve all critical Scouting OpenID Connect results, especially runtime, credentials, scopes, and provider discovery.
+4. Sign out, start a login at `wp-login.php`, and complete the flow with a permitted SOL account.
+5. Confirm the local account and post-login destination match your policy.

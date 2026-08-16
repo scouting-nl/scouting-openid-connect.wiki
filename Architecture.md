@@ -1,0 +1,86 @@
+# Architecture
+
+This page is for maintainers and operators who need to understand the plugin's
+boundaries and the path a successful login takes.
+
+## Main components
+
+| Area | Responsibility |
+| --- | --- |
+| `Auth` | Renders the login option and handles the provider callback. |
+| `OpenIDConnectClient` | Builds authorization requests, exchanges codes, validates tokens, retrieves UserInfo, and builds logout URLs. |
+| `Session` | Stores short-lived OIDC request data in WordPress transients, keyed by a secure session cookie. |
+| `User` | Creates, updates, binds, and signs in WordPress users. |
+| `Settings` | Registers OIDC and general administrator settings. |
+| `SiteHealth` and `ProviderHealth` | Verify runtime, configuration, provider, redirect, logging, and cleanup readiness. |
+| `Logging` and `CronJobs` | Store administrator-facing audit data and remove expired log rows daily. |
+
+## Login flow
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant WordPress
+    participant SOL as Scouts Online
+
+    Browser->>WordPress: Start OIDC login
+    WordPress->>WordPress: Create secure session, state, nonce, and PKCE verifier
+    WordPress->>SOL: Authorization request with PKCE S256
+    SOL->>Browser: Authenticate and authorize
+    Browser->>WordPress: Redirect URI with code and state
+    WordPress->>WordPress: Verify state and load nonce/verifier
+    WordPress->>SOL: Token request with authorization code and verifier
+    SOL->>WordPress: ID token and access token
+    WordPress->>WordPress: Validate ID token signature and claims
+    WordPress->>SOL: UserInfo request with access token
+    SOL->>WordPress: User claims
+    WordPress->>WordPress: Create or update local user and set WordPress auth cookie
+    WordPress->>Browser: Redirect after login
+```
+
+## Request and session state
+
+Before leaving WordPress, the plugin creates a random session ID in the
+`__Host-scouting_oidc_session` cookie. The cookie is host-only, secure,
+HTTP-only, uses `SameSite=Lax`, and expires after one hour. The session ID keys
+short-lived transient values for the redirect URI, state values, nonces, PKCE
+verifiers, pending post-login redirects, and the saved ID token.
+
+State, nonce, and PKCE values are associated with a particular authorization
+request. This allows concurrent login attempts without one request overwriting
+another. The plugin clears these values after the code exchange and rotates the
+session ID after successful authentication.
+
+## Token and claim handling
+
+The plugin reads the provider discovery document and JWKS, caching both for one
+hour. It accepts RS256 ID tokens only and verifies the signing certificate from
+the provider's JWKS. It validates the issuer, audience, expiry, issued-at time,
+subject, and nonce before using any identity information.
+
+User profile data comes from the UserInfo endpoint only after the ID token is
+validated and the UserInfo `sub` matches the validated token subject.
+
+## Local account lifecycle
+
+* The local WordPress username is the SOL member ID.
+* The OIDC `sub` is saved in user metadata and binds a SOL identity to that account.
+* Existing OIDC users without a stored subject are bound during their next successful login.
+* If a local account's username is already linked to a different subject, login is rejected.
+* When automatic account creation is enabled, a new WordPress account is created when no matching SOL member ID exists.
+* If the provider email already belongs to another WordPress account, the configured duplicate-email policy determines whether a plus-addressed email is used or login stops with an error.
+
+See [General settings](Configuration#general-settings) for administrator-facing controls.
+
+## WordPress integration points
+
+The plugin adds the Scouting login option to the normal WordPress login form and
+registers the following public shortcodes:
+
+* `[scouting_oidc_button]`
+* `[scouting_oidc_link]`
+
+It also adds settings, support, shortcode, and logging screens under the
+**Scouting OIDC** administrator menu. Login redirects run through the WordPress
+`wp_login` hook; OIDC-created accounts also fire the
+`scouting_oidc_user_register` and `scouting_oidc_wp_login` actions.
