@@ -23,7 +23,9 @@ sequenceDiagram
     participant WordPress
     participant SOL as Scouts Online
 
-    Browser->>WordPress: Start OIDC login
+    Browser->>WordPress: Open login page or shortcode
+    WordPress->>Browser: Render local OIDC login link
+    Browser->>WordPress: Request local OIDC login action
     WordPress->>WordPress: Create secure session, state, nonce, and PKCE verifier
     WordPress->>SOL: Authorization request with PKCE S256
     SOL->>Browser: Authenticate and authorize
@@ -40,11 +42,13 @@ sequenceDiagram
 
 ## Request and session state
 
-Before leaving WordPress, the plugin creates a random session ID in the
-`__Host-scouting_oidc_session` cookie. The cookie is host-only, secure,
-HTTP-only, uses `SameSite=Lax`, and expires after one hour. The session ID keys
-short-lived transient values for the redirect URI, state values, nonces, PKCE
-verifiers, pending post-login redirects, and the saved ID token.
+The login page and shortcodes point to a local OIDC login action. After the
+visitor selects that action, the plugin creates a random session ID in the
+`__Host-scouting_oidc_session` cookie before redirecting to the provider. The
+cookie is host-only, secure, HTTP-only, uses `SameSite=Lax`, and expires after
+one hour. The session ID keys short-lived transient values for the redirect URI,
+state values, nonces, PKCE verifiers, pending post-login redirects, and the
+saved ID token.
 
 State, nonce, and PKCE values are associated with a particular authorization
 request. This allows concurrent login attempts without one request overwriting

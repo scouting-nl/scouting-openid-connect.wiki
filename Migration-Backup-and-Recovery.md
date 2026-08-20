@@ -32,16 +32,17 @@ values are short-lived and tied to the request that created them.
 
 ## Changing a reverse proxy or container network
 
-When a proxy terminates TLS, ensure WordPress receives reliable HTTPS detection.
-The preferred `wp-config.php` pattern and the plugin's optional trusted-proxy
-allowlist are documented in [HTTPS and reverse proxies](OpenID-Connect#https-and-reverse-proxies).
+When a proxy terminates TLS, ensure the WordPress runtime recognizes the
+browser-facing HTTPS connection. The plugin relies on WordPress' `is_ssl()`
+result and does not have a separate proxy-IP allowlist. See [HTTPS and reverse
+proxies](OpenID-Connect#https-and-reverse-proxies).
 
-When the direct proxy address changes:
+When the proxy topology changes:
 
-1. Update the trusted-proxy IP allowlist, if one is configured.
-2. Verify the proxy strips client-supplied forwarding headers and sets its own `X-Forwarded-Proto` value.
-3. Block direct untrusted access to the WordPress or PHP service.
-4. Verify WordPress generates `https://` home, login, and redirect URLs.
+1. Verify the proxy strips client-supplied forwarding headers and sets its own `X-Forwarded-Proto` value.
+2. Block direct untrusted access to the WordPress or PHP service.
+3. Verify WordPress generates `https://` home, login, and redirect URLs.
+4. Confirm WordPress recognizes the external request as HTTPS.
 5. Test a fresh OIDC login from a browser.
 
 Do not trust a forwarded-proto header from every network peer. Doing so lets a

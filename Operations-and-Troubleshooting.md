@@ -36,15 +36,20 @@ The plugin schedules daily cleanup. If WordPress cron is disabled, ensure an
 external cron runner calls WordPress scheduled tasks. Site Health identifies an
 overdue cleanup and provides an administrator action to run cleanup immediately.
 
-## Login button is missing
+## Login button is missing or login fails
 
-Check these conditions in order:
+If the **Login with Scouts Online** button is missing:
 
 1. Confirm the Client ID and Client Secret are configured.
-2. Confirm the request is recognized as HTTPS by WordPress and, where applicable, by the plugin.
-3. If the site sits behind Traefik, Docker, or another proxy, follow [HTTPS and reverse proxies](OpenID-Connect#https-and-reverse-proxies).
-4. Check **Tools > Site Health** for provider, HTTPS, or scope errors.
-5. Review **Scouting OIDC > Logging** for the timestamp of a failed attempt.
+2. Confirm the normal `wp-login.php` form is being used and another plugin or custom login page is not replacing the `login_form` hook.
+3. For a shortcode button, confirm the shortcode is rendered in content processed by WordPress shortcodes.
+
+If the button is visible but login fails after it is activated:
+
+1. Confirm WordPress recognizes the request as HTTPS.
+2. For a reverse proxy or container platform, follow [HTTPS and reverse proxies](OpenID-Connect#https-and-reverse-proxies).
+3. Check **Tools > Site Health** for provider, HTTPS, or scope errors.
+4. Review **Scouting OIDC > Logging** for the timestamp of the failed attempt.
 
 The regular WordPress login form remains available when the Scouting option
 cannot start a secure session.

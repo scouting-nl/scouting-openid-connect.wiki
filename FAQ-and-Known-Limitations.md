@@ -20,19 +20,22 @@ flow.
 
 ## Why is the Scouting login button missing?
 
-The common causes are missing credentials, an incomplete provider configuration,
-a request that WordPress does not recognize as HTTPS, or a reverse-proxy setup
-that does not safely convey the browser-facing HTTPS scheme. Follow [Login
-button is missing](Operations-and-Troubleshooting#login-button-is-missing).
+The button is rendered when the Client ID and Client Secret are configured and
+the standard WordPress `login_form` hook runs. A custom login page or another
+plugin can replace that form. HTTPS and provider errors normally occur only
+after the visible button is activated. Follow [Login button is missing or login
+fails](Operations-and-Troubleshooting#login-button-is-missing-or-login-fails).
 
 ## Can I use HTTP between a reverse proxy and WordPress?
 
 Yes. An internal HTTP hop is acceptable with any TLS-terminating reverse proxy,
 load balancer, ingress controller, or web-server proxy when the visitor-facing
 connection is HTTPS and WordPress safely recognizes that external HTTPS
-connection. The preferred configuration updates WordPress HTTPS detection in
-`wp-config.php` only for an explicitly trusted proxy. See [HTTPS and reverse
-proxies](OpenID-Connect#https-and-reverse-proxies).
+connection. The plugin uses WordPress' `is_ssl()` result and does not require a
+plugin-specific proxy IP or hostname setting. Many container images, including
+the official Docker WordPress images, already translate a trusted
+`X-Forwarded-Proto: https` header into WordPress HTTPS detection. See [HTTPS and
+reverse proxies](OpenID-Connect#https-and-reverse-proxies).
 
 ## Why must the redirect URI include the trailing slash?
 

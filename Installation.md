@@ -55,4 +55,5 @@ After completing [[Configuration]], sign out and open `wp-login.php`. A configur
 site with secure HTTPS displays **Login with Scouts Online** below the regular
 WordPress form. Complete a login and verify the expected post-login destination.
 
-If the button is absent, start with [Login button is missing](Operations-and-Troubleshooting#login-button-is-missing).
+If the button is absent or login fails after it is activated, start with [Login
+button is missing or login fails](Operations-and-Troubleshooting#login-button-is-missing-or-login-fails).

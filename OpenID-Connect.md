@@ -76,51 +76,21 @@ OIDC login requires the browser-facing site to use HTTPS. The plugin sets a
 secure, host-only cookie for OIDC request state, so a plain HTTP request cannot
 start an OIDC login.
 
-### Preferred configuration: teach WordPress about HTTPS
+### Configure HTTPS in the WordPress runtime
 
-When TLS terminates at a reverse proxy, WordPress may receive an internal HTTP
-request even though the visitor used HTTPS. Configure `wp-config.php` before
-`require_once ABSPATH . 'wp-settings.php';` to trust the forwarded scheme only
-from the proxy that directly connects to PHP:
+The plugin uses WordPress' `is_ssl()` result. Configure the reverse proxy,
+hosting platform, or container image so WordPress recognizes the browser-facing
+HTTPS connection before it loads. This makes WordPress create secure core cookies
+and generate HTTPS URLs as well as allowing the plugin to create its OIDC cookie.
 
-```php
-$trusted_proxy_ips = array( '172.18.0.2' );
-$remote_address    = $_SERVER['REMOTE_ADDR'] ?? '';
-$forwarded_proto   = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+For example, the official Docker WordPress images already set `HTTPS` when the
+runtime receives `X-Forwarded-Proto: https`. No plugin-specific proxy IP or
+hostname setting is required in that setup.
 
-if (
-	in_array( $remote_address, $trusted_proxy_ips, true )
-	&& 'https' === strtolower( trim( $forwarded_proto ) )
-) {
-	$_SERVER['HTTPS'] = 'on';
-}
-```
-
-Replace `172.18.0.2` with the IP address of the proxy that makes the direct
-connection to the WordPress or PHP container. This is usually the last trusted
-proxy in the chain, not automatically the public server's IP address.
-
-This is the preferred configuration because WordPress then also creates secure
-core cookies and generates HTTPS URLs correctly.
-
-### Plugin-only fallback
-
-When changing `wp-config.php` is not possible, the current development branch
-also supports an explicit plugin allowlist:
-
-```php
-define( 'SCOUTING_OIDC_TRUSTED_PROXY_IPS', array( '172.18.0.2' ) );
-```
-
-This lets the plugin treat a request as secure only when both conditions hold:
-
-1. `REMOTE_ADDR` exactly matches an allowed proxy IP address.
-2. That trusted proxy supplied `X-Forwarded-Proto: https`.
-
-This setting is introduced by `bugfix/reverse-proxy-oidc-login`; use it only
-after deploying a release that includes that change. It does not by itself make
-WordPress core recognize HTTPS, so use the preferred configuration whenever
-possible.
+For another deployment platform, use its supported reverse-proxy integration or
+the [WordPress reverse-proxy guidance](https://wordpress.org/support/article/administration-over-ssl/#using-a-reverse-proxy).
+Verify the result through WordPress Site Health and by confirming that `is_ssl()`
+is true for an externally HTTPS request.
 
 ### Proxy security requirements
 
@@ -129,8 +99,11 @@ Never trust `X-Forwarded-Proto` from arbitrary clients. The trusted proxy must:
 * Remove any client-supplied forwarding headers before forwarding the request.
 * Set `X-Forwarded-Proto` itself according to the browser-facing connection.
 * Be the only component allowed to connect directly to the WordPress or PHP service.
-* Have a stable, known address configured in the allowlist.
 
-If no secure path is recognized, the plugin does not render a usable Scouting
-login option. The normal WordPress username/password form remains available as
-an administrator recovery path.
+This boundary belongs in the proxy and WordPress runtime configuration, not in
+the plugin. The plugin relies on WordPress' resulting HTTPS decision.
+
+If no secure path is recognized, the local Scouting login option may still be
+visible, but activating it fails safely before redirecting to the provider. The
+normal WordPress username/password form remains available as an administrator
+recovery path.
