@@ -65,8 +65,10 @@ dropdown, but every option except the current synchronized SOL value is disabled
 It can receive keyboard focus and be opened normally, but another value cannot
 be selected. A provider value outside the standard options is displayed as the
 sole enabled, selected option rather than replaced with a different value.
-Accessible help associated with the dropdown explains: **Managed by Scouts
-Online. Update your gender there.**
+A shared notice directly below **Scouts Online (SOL) Profile Information**
+explains: **Managed by Scouts Online. Update your profile information there.**
+Every field in this section references that notice through `aria-describedby`,
+including birthdate, gender, phone number, and all displayed address fields.
 
 The profile form does not save changes to SOL gender metadata. Update gender in
 Scouts Online; the next successful OIDC login synchronizes the provider's value.
