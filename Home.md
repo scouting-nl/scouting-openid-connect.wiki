@@ -9,11 +9,6 @@ and for developers who operate the site around it. It supports secure OpenID
 Connect authorization-code login, user provisioning, optional profile fields,
 shortcodes, operational logging, and Site Health checks.
 
-This wiki describes **2.7.0** (2 November 2026), including SOL role mapping,
-the Role Explorer, and WooCommerce SOL Access. See the
-[release changelog](https://github.com/scouting-nl/scouting-openid-connect/blob/main/CHANGELOG.md)
-for release notes.
-
 ## Start here
 
 | I want to... | Read... |
