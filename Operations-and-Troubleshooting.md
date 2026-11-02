@@ -92,7 +92,7 @@ causes include:
 3. Select an organization and **Filter** in the Role Explorer. Unit and role filters are optional; the Explorer includes stored dated assignments, not just active ones.
 4. Use **Test a User** with an exact WordPress username or user ID to inspect active stored assignments and the winning saved rule.
 5. Check assignment dates, rule order, organization ancestry, and the site's WordPress default role.
-6. Review the `roles` component in **Scouting OIDC > Logging**. Missing graphs leave data unchanged; invalid graphs are skipped and logged. Enable debug logs temporarily if needed to inspect skipped synchronization.
+6. Review the `roles` component in **Scouting OIDC > Logging**. Missing graphs preserve stored records but make assignments unavailable for authorization: configured mapping rules block login, and restricted products fail closed for signed-in users. Without mapping rules, ordinary login still works. Invalid graphs or failed synchronization writes stop OIDC login before role mapping. Enable the optional `roles` scope in both systems and complete a fresh successful login to restore authorization; this is also required after upgrading to the freshness check.
 
 A default-role preview is not a guarantee of successful login; provider,
 identity-binding, and new-account checks still apply. See

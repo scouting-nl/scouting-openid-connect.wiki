@@ -11,15 +11,28 @@ They are not a live directory of every organization or member in SOL.
 3. Complete a fresh OIDC login with a user whose role data should be available.
 4. Open **Scouting OIDC > SOL Role Explorer** to inspect the synchronized data.
 
+The `roles` scope is opt-in and is not included in new-install defaults.
+
 The plugin stores organizations, parent relationships when supplied,
 organization units, role definitions, and dated assignments to WordPress users.
 The data is refreshed during OIDC login, not by opening an administrator page or
 on a background polling schedule.
 
-A missing role graph leaves previously stored assignments unchanged. An invalid
-graph is logged and skipped; a valid explicitly empty assignment list removes
-the user's previously synchronized assignments. Removing the `roles` scope is
-therefore not a way to clear stored assignments.
+A missing role graph preserves stored assignments for inspection but marks them
+unavailable for authorization. Without mapping rules, ordinary OIDC login still
+uses the WordPress default role. With mapping rules, login is blocked until a
+fresh login successfully synchronizes the role graph. Restricted products also
+fail closed for signed-in users while role data is unavailable, including
+deny-only restrictions.
+
+An invalid graph or failed database write is logged and stops the OIDC login before role
+mapping or sign-in, rather than authorizing against old assignments. A valid
+explicitly empty assignment list removes the user's previously synchronized
+assignments. Removing the `roles` scope immediately makes stored assignments
+unavailable for authorization without deleting them. After upgrading to this
+freshness check, users must complete a fresh OIDC login before their assignments
+can authorize access. Failed synchronization does not revoke existing sessions,
+remove already assigned WordPress roles, or erase previously persisted data.
 
 For authorization, an assignment is active when its start date has arrived and
 its end date is absent or has not passed. These checks use UTC. Already stored
@@ -86,6 +99,11 @@ plugin-managed role is removed. Other independently managed WordPress roles are
 retained, so a lower mapped role does not revoke a separate manually granted
 administrator role.
 
+Role ownership is recorded only when the plugin adds a role that the user did
+not already have. Only those positively owned assignments are removed on a
+mapping change or uninstall. Legacy development-version managed-role markers
+alone are not proof of ownership and require manual review.
+
 If no rule matches, including when there are no active assignments or no saved
 rules, the plugin uses **Settings > General > New User Default Role**. This
 fallback also applies on repeat OIDC logins; it is not limited to new accounts.
@@ -110,6 +128,12 @@ Select **Test a User**, enter an exact WordPress username or user ID, and select
 The tester does not sign in the user, change roles, refresh SOL data, or include
 unsaved rules. It previews role mapping only, not provider authorization or other
 login and account-creation checks.
+
+If assignments or their organization hierarchy cannot be read from the database,
+the tester displays an error instead of a default-role result. OIDC authorization
+fails closed and the read failure is logged under the `roles` component. A
+successful query with no active assignments still uses the normal default-role
+fallback.
 
 ## Apply changes safely
 

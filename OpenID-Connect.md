@@ -53,7 +53,9 @@ profile storage options are enabled.
 The optional `roles` scope powers [SOL role mapping](SOL-Roles-and-Mapping) and
 [WooCommerce SOL Access](WooCommerce-SOL-Access). Role data is synchronized from
 validated UserInfo during OIDC login. Removing the scope does not clear
-previously stored assignments.
+previously stored assignments, but immediately makes them unavailable for
+authorization. Complete a fresh successful OIDC login after restoring the scope
+to make synchronized assignments available again.
 
 ## ID token and UserInfo validation
 

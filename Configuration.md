@@ -46,6 +46,12 @@ The scope set in WordPress and the scope set on the managed website connection
 must agree. The Site Health page reports missing required scopes and enabled
 profile features without the required scope.
 
+To store address or phone data, explicitly add the corresponding scope in both
+systems and enable **Store address to local profile** or **Store phone number to
+local profile** below. Requesting a scope alone does not enable local storage.
+The WooCommerce synchronization option uses those same enabled storage settings;
+it does not enable the scopes or storage options automatically.
+
 The `roles` scope is optional for basic login. Configure it on both sides and
 complete a fresh OIDC login before expecting role choices or assignments to
 appear. See [SOL Roles and Mapping](SOL-Roles-and-Mapping).

@@ -76,10 +76,13 @@ for known plus-addressed OIDC aliases. See [Account Management and Authorization
 ## Does uninstall remove all user data?
 
 No. Uninstall removes plugin settings, OIDC-specific user metadata, transients,
-the log and SOL role tables, and product organization/role restriction lists.
-It does not remove WordPress user accounts, assigned WordPress roles, core
-profile fields, previously synchronized WooCommerce customer data, or the product
-matching-mode checkbox metadata. See [Users, Privacy
+the log and SOL role tables, and product organization/role restrictions including
+their matching-mode settings.
+It revokes roles positively tracked as added by the plugin, but preserves
+pre-existing roles and ambiguous legacy development-version assignments
+(including their old tracking markers for manual review).
+It does not remove WordPress user accounts, independently assigned WordPress roles, core
+profile fields, or previously synchronized WooCommerce customer data. See [Users, Privacy
 and Data Lifecycle](Users-and-Data-Lifecycle#deactivation-and-uninstall).
 
 ## Where should I report a security issue?

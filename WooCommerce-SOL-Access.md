@@ -77,6 +77,16 @@ cart/checkout validation. Restricted product pages display an availability
 notice. These checks use the same product-restriction decision, including for
 booking purchases that pass through these WooCommerce hooks.
 
+For signed-in customers, a database failure reading SOL assignments or hierarchy
+blocks ordering of restricted products, including products with only deny rules.
+The failure is logged; it is not treated as an empty assignment list.
+Unrestricted products do not depend on these reads.
+
+Missing role data, a disabled `roles` scope, or assignments not yet verified by
+a successful login after upgrading also block restricted products for signed-in
+customers. This includes deny-only restrictions. Stored records remain visible
+for inspection; they do not authorize purchases until synchronization succeeds.
+
 The feature is not a product-visibility or content-protection system, does not
 cancel existing orders, and does not replace other WooCommerce purchase checks.
 Do not assume it governs custom ordering integrations that bypass the standard

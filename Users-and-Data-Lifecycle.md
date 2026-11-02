@@ -78,8 +78,11 @@ With the optional `roles` scope, the plugin stores synchronized organizations,
 parent relationships, organization units, role definitions, and user assignment
 start/end dates in five dedicated tables. Assignments link to WordPress user
 IDs. They are refreshed at OIDC login; a missing role graph retains existing
-data, while a valid explicitly empty assignment list removes that user's
-previous assignments.
+data for inspection but marks it unavailable for authorization. A per-user
+`scouting_oidc_roles_available` metadata flag records synchronization availability.
+A valid explicitly empty assignment list removes that user's previous
+assignments. Removing the optional `roles` scope disables authorization against
+stored assignments without deleting them.
 
 The SOL Role Explorer exposes this stored data only to administrators with
 `manage_options`. It includes linked user names and assignment dates, but no
@@ -133,13 +136,20 @@ Uninstalling the plugin removes:
 * Plugin discovery, JWKS, and session transients.
 * Plugin-specific OIDC user metadata, including the managed-role tracking key.
 * The plugin log table and five SOL role-data tables.
-* WooCommerce product allowed and denied organization/role ID lists.
+* WooCommerce product allowed and denied organization/role ID lists and their descendant-matching and require-both settings.
+
+Uninstalling revokes WordPress roles positively tracked as added by the plugin
+before deleting its ownership metadata. Pre-existing or independently assigned
+roles are preserved. Legacy development-version role markers do not prove
+ownership; those roles and their `scouting_oidc_managed_wordpress_role` markers
+are retained for manual review rather than automatic removal. New assignments
+use `scouting_oidc_owned_wordpress_role` only when the plugin adds a role.
+If a tracked role cannot be revoked, uninstall stops before removing its marker.
 
 Uninstalling does **not** remove the underlying WordPress user accounts, their
-assigned WordPress roles, core WordPress profile fields, or values previously
-copied to WooCommerce billing and shipping fields. Product descendant-matching
-and require-both checkbox metadata is also retained in 2.7.0. Back up the database
-first and include these remaining records in any required manual erasure process.
+independently assigned WordPress roles, core WordPress profile fields, or values previously
+copied to WooCommerce billing and shipping fields. Back up the database first
+and include these remaining records in any required manual erasure process.
 
 ## Data subject and offboarding requests
 
