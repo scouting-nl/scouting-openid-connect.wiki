@@ -44,10 +44,16 @@ The plugin supports these scopes:
 | `email` | Provides the email address for the WordPress account. |
 | `address` | Provides optional address data. |
 | `phone` | Provides optional phone data. |
+| `roles` | Provides organizations, units, role definitions, and dated user assignments for local authorization. |
 
 `openid`, `membership`, `profile`, and `email` are required for the normal login
 and account lifecycle. `address` and `phone` are needed only when their matching
 profile storage options are enabled.
+
+The optional `roles` scope powers [SOL role mapping](SOL-Roles-and-Mapping) and
+[WooCommerce SOL Access](WooCommerce-SOL-Access). Role data is synchronized from
+validated UserInfo during OIDC login. Removing the scope does not clear
+previously stored assignments.
 
 ## ID token and UserInfo validation
 

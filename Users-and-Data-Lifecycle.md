@@ -19,6 +19,7 @@ For an account created through Scouting OpenID Connect, the plugin uses:
 | `scouting_oidc_subject` user metadata | OIDC `sub` | Binds the local account to the provider identity. |
 | `scouting_oidc_user` user metadata | Plugin value | Marks an account as an OIDC-created account. |
 | `scouting_oidc_sol_url` user metadata | UserInfo profile URL | Enables the **View in SOL** action in the WordPress Users list. |
+| `scouting_oidc_managed_wordpress_role` user metadata | The applied role-mapping decision | Tracks which WordPress role the plugin manages. |
 
 The subject binding prevents a different provider identity from taking over a
 local account with the same member ID. Do not change `scouting_oidc_subject`
@@ -71,6 +72,29 @@ the setting stops future synchronization; it does not remove values already
 written to WooCommerce fields. Include those fields in the site's retention and
 erasure process.
 
+## SOL assignments and product restrictions
+
+With the optional `roles` scope, the plugin stores synchronized organizations,
+parent relationships, organization units, role definitions, and user assignment
+start/end dates in five dedicated tables. Assignments link to WordPress user
+IDs. They are refreshed at OIDC login; a missing role graph retains existing
+data, while a valid explicitly empty assignment list removes that user's
+previous assignments.
+
+The SOL Role Explorer exposes this stored data only to administrators with
+`manage_options`. It includes linked user names and assignment dates, but no
+email column. Role-mapping rules are stored in a plugin option; WooCommerce
+allow/deny selections and matching switches are stored as product metadata.
+Neither constitutes a copy of the user's access token.
+
+Deleting a WordPress user removes their synchronized assignments. Shared
+organization, unit, hierarchy, and role definitions are not a per-user history
+and may remain. Daily log cleanup does not expire these tables. Include role
+assignments and product access configuration in backup and retention policies.
+
+See [SOL Roles and Mapping](SOL-Roles-and-Mapping) and
+[WooCommerce SOL Access](WooCommerce-SOL-Access) for their authorization effects.
+
 ## Email conflicts and mail delivery
 
 If automatic account creation finds an existing WordPress email address, the
@@ -98,27 +122,33 @@ monitoring and recovery of the cleanup schedule.
 ## Deactivation and uninstall
 
 Deactivating the plugin clears its scheduled daily log-cleanup event. It does
-not remove the plugin's settings, log table, OIDC user metadata, WooCommerce
-metadata, or WordPress users.
+not remove the plugin's settings, log or role tables, OIDC user metadata,
+WooCommerce metadata, or WordPress users. It also stops enforcement of the
+plugin's login mapping and product restrictions; it does not revoke existing
+WordPress roles.
 
 Uninstalling the plugin removes:
 
-* Plugin options, including OIDC credentials and logging settings.
+* Plugin options, including OIDC credentials, logging settings, and role-mapping rules.
 * Plugin discovery, JWKS, and session transients.
-* Plugin-specific OIDC user metadata.
-* The plugin log table.
+* Plugin-specific OIDC user metadata, including the managed-role tracking key.
+* The plugin log table and five SOL role-data tables.
+* WooCommerce product allowed and denied organization/role ID lists.
 
 Uninstalling does **not** remove the underlying WordPress user accounts, their
-core WordPress profile fields, or values previously copied to WooCommerce
-billing and shipping fields. Back up the database first and include these
-remaining records in any required manual erasure process.
+assigned WordPress roles, core WordPress profile fields, or values previously
+copied to WooCommerce billing and shipping fields. Product descendant-matching
+and require-both checkbox metadata is also retained in 2.7.0. Back up the database
+first and include these remaining records in any required manual erasure process.
 
 ## Data subject and offboarding requests
 
 Use the site's established WordPress privacy and account-management procedures.
 Before deleting a user, identify related commerce records, editorial ownership,
-and audit obligations. When the plugin log table's foreign-key relationship is
-available, deleting a WordPress user also removes associated log entries.
+and audit obligations. Historical plugin logs are retained when a WordPress user
+is deleted; the plugin records the deletion and only links user IDs while the
+account still exists. Retained logs remain subject to the configured cleanup
+period and any separate erasure obligations.
 
 For access issues, do not solve a subject-binding mismatch by modifying metadata
 blindly. Follow [Account Management and Authorization](Account-Management-and-Authorization)

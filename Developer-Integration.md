@@ -10,11 +10,17 @@ implementation details.
 | Action | When it fires | Parameters |
 | --- | --- | --- |
 | `scouting_oidc_user_register` | After a local WordPress user is created through a verified OIDC login, before the plugin updates its OIDC metadata. | `int $user_id`, `string $sol_id`, `string $email` |
-| `scouting_oidc_wp_login` | After the plugin has set the current WordPress user and authentication cookie for a verified OIDC login. | `string $user_login`, `WP_User $user` |
+| `scouting_oidc_wp_login` | After the plugin sets the current user and authentication cookie and the core `wp_login` callbacks return. See the redirect limitation below. | `string $user_login`, `WP_User $user` |
 
 The plugin also fires WordPress core's `wp_login` action after a verified OIDC
 login. Prefer the plugin-specific action when custom behavior must run only for
 Scouting OIDC logins.
+
+In 2.7.0, configured redirects run inside core `wp_login` and can terminate the
+request before `scouting_oidc_wp_login` is reached. This includes the default
+front-page destination and shortcode `redirect_back` flows. Do not rely on the
+plugin-specific action for mandatory access enforcement or work that must run
+on every login. The built-in role mapping runs before these login actions.
 
 ## Register a new OIDC user
 
@@ -56,9 +62,16 @@ Use the fully qualified `\WP_User` type in namespaced code, or import it with a
 
 ## Role assignment guidance
 
-The plugin does not map SOL roles to WordPress roles. A custom integration may
-assign or reconcile a local WordPress role after `scouting_oidc_wp_login`, but
-it must have a trustworthy, independently authorized source of entitlement.
+Since 2.7.0, the plugin maps synchronized SOL assignments to one managed
+WordPress role before setting the authentication cookie and firing login
+actions. Prefer the built-in [SOL role mapping](SOL-Roles-and-Mapping) for this
+use case rather than duplicating it in an integration.
+
+The `scouting_oidc_user_register` action runs before role synchronization and
+mapping, so it must not assume either has completed. Custom role reconciliation
+after login needs a trustworthy entitlement source and must avoid managing the
+same role the plugin tracks. A role independently added by an integration is not
+automatically revoked by changing the mapped role.
 
 Avoid role changes based only on an email address, display name, or URL request
 parameter. Apply least privilege, log administrative role changes appropriately,

@@ -9,6 +9,11 @@ and for developers who operate the site around it. It supports secure OpenID
 Connect authorization-code login, user provisioning, optional profile fields,
 shortcodes, operational logging, and Site Health checks.
 
+This wiki describes **2.7.0** (2 November 2026), including SOL role mapping,
+the Role Explorer, and WooCommerce SOL Access. See the
+[release changelog](https://github.com/scouting-nl/scouting-openid-connect/blob/main/CHANGELOG.md)
+for release notes.
+
 ## Start here
 
 | I want to... | Read... |
@@ -21,6 +26,8 @@ shortcodes, operational logging, and Site Health checks.
 | Diagnose a failed login or maintain logs | [[Operations and Troubleshooting]] |
 | Manage local accounts and personal data | [Users, Privacy and Data Lifecycle](Users-and-Data-Lifecycle) |
 | Manage provisioning, roles, and offboarding | [Account Management and Authorization](Account-Management-and-Authorization) |
+| Configure SOL role rules or inspect assignments | [SOL Roles and Mapping](SOL-Roles-and-Mapping) |
+| Restrict WooCommerce product ordering | [WooCommerce SOL Access](WooCommerce-SOL-Access) |
 | Plan a migration, backup, or recovery | [Migration, Backup and Recovery](Migration-Backup-and-Recovery) |
 | Extend the plugin in custom code | [Developer Integration](Developer-Integration) |
 | Check supported behavior and limitations | [FAQ and Known Limitations](FAQ-and-Known-Limitations) |
@@ -50,14 +57,20 @@ before testing login.
 * [[Operations and Troubleshooting]] covers Site Health, logging, cron maintenance, and common recovery paths.
 * [Users, Privacy and Data Lifecycle](Users-and-Data-Lifecycle) explains stored claims, WooCommerce synchronization, retention, and uninstall behavior.
 * [Account Management and Authorization](Account-Management-and-Authorization) describes provisioning, WordPress roles, account binding, and offboarding.
+* [SOL Roles and Mapping](SOL-Roles-and-Mapping) covers the optional `roles` scope, synchronization, the Role Explorer, ordered rules, and user testing.
+* [WooCommerce SOL Access](WooCommerce-SOL-Access) explains product restrictions, descendant matching, combined conditions, and deny precedence.
 * [Migration, Backup and Recovery](Migration-Backup-and-Recovery) provides deployment and recovery runbooks.
 * [Developer Integration](Developer-Integration) documents stable plugin actions for custom integrations.
 * [FAQ and Known Limitations](FAQ-and-Known-Limitations) answers common questions and names unsupported behavior.
 
 ## Support and security
 
-Use the project's [issue tracker](https://github.com/Scouting-nl/scouting-openid-connect/issues)
-for bugs and feature requests. Do not report security vulnerabilities publicly;
+Use the project's [issue tracker](https://github.com/scouting-nl/scouting-openid-connect/issues)
+for plugin bugs, the [documentation report form](https://github.com/scouting-nl/scouting-openid-connect/issues/new?template=documentation.yml)
+for incorrect wiki instructions, and the [translation report form](https://github.com/scouting-nl/scouting-openid-connect/issues/new?template=translation.yml)
+for missing or incorrect plugin translations. Use
+[Discussions](https://github.com/scouting-nl/scouting-openid-connect/discussions)
+for support and feature ideas. Do not report security vulnerabilities publicly;
 follow the repository's security policy instead.
 
 [Back to top](#scouting-openid-connect)

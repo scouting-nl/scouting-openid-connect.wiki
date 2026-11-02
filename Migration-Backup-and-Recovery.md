@@ -11,6 +11,12 @@ reverse proxy, restoring a backup, or rotating OIDC credentials.
 4. Record the current Site Health results and the next scheduled log cleanup.
 5. Ensure at least one administrator can use the normal WordPress username/password login as a recovery route.
 6. Plan a verified SOL login with a non-administrator test account after the change.
+7. Record SOL role-mapping rule order, the WordPress default role, provider `roles` scope, and any WooCommerce SOL Access restrictions.
+
+Back up the five SOL role-data tables, mapping settings, managed-role user
+metadata, and product restriction metadata along with the rest of the WordPress
+database. The role graph is not a live directory that can be fully rebuilt just
+by opening the Role Explorer.
 
 Never put the Client Secret, tokens, authorization codes, or session cookie data
 into migration tickets, deployment logs, or public support requests.
@@ -62,6 +68,7 @@ Then:
 3. Open **Tools > Site Health** to validate log storage and cleanup scheduling.
 4. Confirm the log table schema is available; deactivate and reactivate the plugin only if Site Health identifies missing log storage.
 5. Test a complete provider login and normal WordPress administrator login.
+6. Review restored SOL assignments, rule order, the default role, and product restrictions. Restored data may grant outdated access until a fresh OIDC synchronization; missing role claims will not clear it.
 
 ## Rotating the Client Secret
 
@@ -84,5 +91,14 @@ Secret field empty while saving unrelated settings keeps the existing secret.
 
 The plugin leaves the ordinary WordPress form available when it cannot safely
 start a Scouting OIDC session.
+
+## Rolling back from 2.7.0
+
+An older plugin version does not enforce the new role-mapping or WooCommerce
+SOL Access rules. Do not use a code-only rollback as a way to preserve those
+access policies. Review assigned WordPress roles, active sessions, and product
+ordering before rollback, and use the site's tested database/code restore
+procedure. Removing the plugin through WordPress triggers uninstall cleanup
+and is not equivalent to replacing its files.
 
 Use these recovery steps alongside the site's broader WordPress change-management process.

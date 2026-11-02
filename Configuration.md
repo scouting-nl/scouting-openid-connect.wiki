@@ -28,7 +28,7 @@ section.
 | --- | --- | --- |
 | Client ID | Yes | Copy the value from the managed website connection. |
 | Client Secret | Yes | Copy the secret from the managed website connection. The stored value is not shown again. Leave the field blank when saving unrelated changes to keep the existing secret. |
-| Scopes | Yes | Enter scopes separated by spaces. The plugin accepts `openid`, `membership`, `profile`, `email`, `address`, and `phone`. |
+| Scopes | Yes | Enter scopes separated by spaces. The plugin accepts `openid`, `membership`, `profile`, `email`, `address`, `phone`, and `roles`. |
 
 ### Scope selection
 
@@ -40,10 +40,15 @@ section.
 | `email` | Yes | Local WordPress email address. |
 | `address` | When address storage is enabled | Optional local or WooCommerce address fields. |
 | `phone` | When phone storage is enabled | Optional local or WooCommerce phone field. |
+| `roles` | When SOL role data is needed | Synchronizes organizations, units, roles, and user assignments for role mapping, the Role Explorer, and WooCommerce SOL Access. |
 
 The scope set in WordPress and the scope set on the managed website connection
 must agree. The Site Health page reports missing required scopes and enabled
 profile features without the required scope.
+
+The `roles` scope is optional for basic login. Configure it on both sides and
+complete a fresh OIDC login before expecting role choices or assignments to
+appear. See [SOL Roles and Mapping](SOL-Roles-and-Mapping).
 
 ## General settings
 
@@ -81,6 +86,20 @@ first or enable automatic creation according to your account-management policy.
 The general post-login setting affects normal OIDC logins. The `redirect_back`
 attribute on either shortcode overrides it for the login initiated through that
 shortcode. See [Redirect back](Shortcodes#redirect-back).
+
+## SOL roles and product access
+
+Version 2.7.0 adds two administrator pages under **Scouting OIDC**:
+
+* **SOL Role Explorer** shows synchronized assignments after selecting an organization and applying the filter.
+* **SOL Role Mapping** controls local OIDC login decisions and one plugin-managed WordPress role. The first matching rule wins; unmatched users use the WordPress default role.
+
+WooCommerce products also have a **Product data > SOL Access** tab for separate
+organization and role allow/deny restrictions. Any product deny match wins,
+unlike first-match login mapping.
+
+Use [SOL Roles and Mapping](SOL-Roles-and-Mapping) and
+[WooCommerce SOL Access](WooCommerce-SOL-Access) for detailed setup and tests.
 
 ## Validate the configuration
 

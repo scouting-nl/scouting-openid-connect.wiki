@@ -25,8 +25,9 @@ recognition first. Read [HTTPS and reverse proxies](OpenID-Connect#https-and-rev
 5. Select **Activate**.
 6. Open **Scouting OIDC > Settings**.
 
-The plugin creates its default options, log storage, and daily log cleanup
-schedule on activation.
+The plugin creates its default options, log and SOL role storage, and daily log
+cleanup schedule on activation. Role tables are also checked during normal
+initialization after an update.
 
 ## Install a release package manually
 
@@ -48,6 +49,26 @@ your deployment process is designed to manage it.
 
 The plugin retains settings and user mappings across normal upgrades. Do not
 delete the plugin unless you intend to remove its stored data as well.
+
+### Upgrading to 2.7.0
+
+Version 2.7.0 adds SOL role mapping, the Role Explorer, and WooCommerce SOL Access.
+The optional `roles` scope must be enabled in both WordPress and the managed
+website connection before new SOL role data can be synchronized.
+
+Review **Settings > General > New User Default Role** before the first OIDC
+login after upgrading: when no mapping rule matches, that role becomes the
+plugin-managed role on repeat logins as well as for new users. Independently
+managed roles are retained.
+
+1. Keep a working ordinary WordPress administrator account as a recovery route.
+2. Verify role tables can be created or upgraded with the site's database permissions.
+3. If using the new features, add the `roles` scope on both sides and complete a fresh OIDC login.
+4. Inspect the Role Explorer, configure any mapping rules, and use **Test a User** before testing a real non-administrator login.
+5. If using WooCommerce restrictions, test guest, allowed, denied, variation, and existing-cart behavior.
+
+Read [SOL Roles and Mapping](SOL-Roles-and-Mapping) and
+[WooCommerce SOL Access](WooCommerce-SOL-Access) before enabling restrictive rules.
 
 ## Verify the installation
 

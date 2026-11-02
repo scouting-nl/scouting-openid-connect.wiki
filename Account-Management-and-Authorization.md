@@ -9,13 +9,14 @@ separate when designing access policy.
 | Concern | Controlled by |
 | --- | --- |
 | Who can start and complete a Scouting login | The managed website connection, allowed organizations, provider identity, and OIDC validation. |
+| Whether a verified Scouting login is allowed locally | The first matching SOL role-mapping rule, when configured. |
 | Which local account receives the login | SOL member ID and OIDC subject binding. |
 | What the user can do after login | The local WordPress role and capabilities, plus any site-specific plugins. |
 
-The plugin does not currently assign WordPress roles from Scouts Online roles.
-An account created through OIDC receives the WordPress default role configured
-for the site. Review that WordPress default before enabling **Allow new user
-accounts**.
+Since 2.7.0, the plugin can assign one managed WordPress role from synchronized
+SOL assignments. If no mapping rule matches, it uses the site's WordPress default
+role, on both first and repeat OIDC logins. Review that default and the mapping
+policy before enabling **Allow new user accounts**.
 
 ## Provisioning modes
 
@@ -26,8 +27,9 @@ when a successfully authenticated SOL member has no local account with the same
 member ID. The user receives a generated password; normal sign-in is expected to
 continue through Scouts Online.
 
-Use this mode when every member allowed by the managed website connection should
-be able to obtain the site's default WordPress access level.
+Use this mode when members allowed by the managed website connection may obtain
+a local account. SOL role mapping is evaluated after account creation, so a
+denied login can still leave a local account behind.
 
 ### Pre-provisioned accounts
 
@@ -67,20 +69,31 @@ belong to the same person.
 
 ## Roles and capabilities
 
-Manage access through normal WordPress roles and capabilities after the user is
-created. The plugin does not import Scouts Online roles into WordPress roles and
-does not provide a role-mapping setting.
+Use **Scouting OIDC > SOL Role Mapping** to configure ordered allow/deny rules
+and a WordPress role for allowed OIDC logins. The optional `roles` scope must be
+enabled in both Scouts Online and WordPress to receive role data.
 
-For sites that need role assignment after a verified OIDC login, integrate with
-the documented plugin actions in [[Developer Integration]]. Apply the principle
-of least privilege, validate any external entitlement source, and avoid granting
-administrative capabilities automatically without a reviewed policy.
+The first matching rule wins; all its conditions must match the same active SOL
+assignment. The plugin maintains one managed WordPress role and preserves other
+independently managed roles. Rules do not accumulate roles or remove manually
+granted privileges. Read [SOL Roles and Mapping](SOL-Roles-and-Mapping) for
+setup, ordering, hierarchy matching, and the read-only user tester.
+
+WordPress capabilities remain local. Apply least privilege and avoid mapping to
+administrative roles without a reviewed policy. Custom integrations can use the
+documented actions in [[Developer Integration]], but must not assume ownership
+of the same role as the plugin.
+
+WooCommerce ordering restrictions are configured separately in
+[WooCommerce SOL Access](WooCommerce-SOL-Access).
 
 ## Offboarding and access removal
 
-The managed website connection controls which organizations may authenticate,
-but it does not automatically remove local WordPress authorization when a member
-leaves an organization or needs site access revoked.
+The managed website connection controls which organizations may authenticate.
+The plugin refreshes SOL assignments and applies role mapping at OIDC login;
+it does not continuously reconcile accounts, revoke existing sessions, or
+restrict ordinary WordPress password logins. Missing role claims retain stored
+assignments. Do not rely on provider changes alone for immediate offboarding.
 
 Establish an offboarding process that covers:
 

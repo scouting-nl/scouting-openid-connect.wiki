@@ -11,6 +11,10 @@ boundaries and the path a successful login takes.
 | `OpenIDConnectClient` | Builds authorization requests, exchanges codes, validates tokens, retrieves UserInfo, and builds logout URLs. |
 | `Session` | Stores short-lived OIDC request data in WordPress transients, keyed by a secure session cookie. |
 | `User` | Creates, updates, binds, and signs in WordPress users. |
+| `RolesDatabase` and `RolesSync` | Maintain five SOL graph tables and synchronize validated UserInfo role data. |
+| `RolesAuthorization` | Evaluates active assignments and ordered login-mapping rules, then reconciles the plugin-managed WordPress role. |
+| `RolesAdmin` and `RolesExplorer` | Provide mapping rules, user previews, contextual help, and read-only assignment browsing. |
+| `WooCommerceRestrictions` | Applies product allow/deny conditions to WooCommerce purchase and cart validation. |
 | `Settings` | Registers OIDC and general administrator settings. |
 | `SiteHealth` and `ProviderHealth` | Verify runtime, configuration, provider, redirect, logging, and cleanup readiness. |
 | `Logging` and `CronJobs` | Store administrator-facing audit data and remove expired log rows daily. |
@@ -36,7 +40,10 @@ sequenceDiagram
     WordPress->>WordPress: Validate ID token signature and claims
     WordPress->>SOL: UserInfo request with access token
     SOL->>WordPress: User claims
-    WordPress->>WordPress: Create or update local user and set WordPress auth cookie
+    WordPress->>WordPress: Create or update local user
+    WordPress->>WordPress: Synchronize optional SOL role graph
+    WordPress->>WordPress: Evaluate login mapping and apply managed role, or stop if denied
+    WordPress->>WordPress: Set WordPress auth cookie for allowed login
     WordPress->>Browser: Redirect after login
 ```
 
@@ -73,6 +80,8 @@ validated and the UserInfo `sub` matches the validated token subject.
 * If a local account's username is already linked to a different subject, login is rejected.
 * When automatic account creation is enabled, a new WordPress account is created when no matching SOL member ID exists.
 * If the provider email already belongs to another WordPress account, the configured duplicate-email policy determines whether a plus-addressed email is used or login stops with an error.
+* Role synchronization and mapping happen after account creation/update and before sign-in. A deny can leave a created or updated account without completing login.
+* The first matching rule controls OIDC login and one managed WordPress role; unmatched users use the WordPress default role. Independently managed roles remain intact.
 
 See [General settings](Configuration#general-settings) for administrator-facing controls.
 
@@ -84,7 +93,17 @@ registers the following public shortcodes:
 * `[scouting_oidc_button]`
 * `[scouting_oidc_link]`
 
-It also adds settings, support, shortcode, and logging screens under the
-**Scouting OIDC** administrator menu. Login redirects run through the WordPress
-`wp_login` hook; OIDC-created accounts also fire the
-`scouting_oidc_user_register` and `scouting_oidc_wp_login` actions.
+It also adds settings, support, shortcode, logging, SOL Role Explorer, and
+SOL Role Mapping screens under the **Scouting OIDC** administrator menu.
+WooCommerce products gain a **SOL Access** tab when WooCommerce is active.
+Login redirects run through the WordPress
+`wp_login` hook. OIDC account creation fires `scouting_oidc_user_register`;
+`scouting_oidc_wp_login` runs only if core login callbacks return without
+terminating the request. See the redirect limitation in
+[Developer Integration](Developer-Integration#available-actions).
+
+Role tables are checked for upgrades on `plugins_loaded`. User deletion removes the user's
+SOL assignments but preserves historical log entries. Product variations inherit
+their parent product's SOL restrictions. See
+[SOL Roles and Mapping](SOL-Roles-and-Mapping) and
+[WooCommerce SOL Access](WooCommerce-SOL-Access) for matching semantics.

@@ -21,6 +21,10 @@ The **Info** tab provides a redacted **Scouting OpenID Connect** section for
 support requests. It intentionally omits the Client Secret, raw user claims,
 and log messages.
 
+The existing Site Health checks do not replace testing SOL role synchronization,
+mapping outcomes, or WooCommerce product access. A healthy provider response
+alone does not prove that the optional role graph is present or up to date.
+
 ## Logging and retention
 
 Open **Scouting OIDC > Logging** to view, filter, and export plugin log entries.
@@ -78,6 +82,37 @@ causes include:
 | Account is already linked to another identity | Do not change account metadata manually. Investigate the existing binding before granting access. |
 | Email address is already in use | Adjust the duplicate-email policy or resolve the existing WordPress account according to your identity policy. |
 | New user is not created | Enable **Allow new user accounts**, or create and correctly bind the intended local account through your controlled process. |
+| Scouts Online role is not permitted | Inspect the first matching saved rule under **SOL Role Mapping** using **Test a User**. A later allow does not override an earlier deny. |
+| Access level could not be updated | Check that the selected WordPress role still exists and review `roles` component logs for a mapping failure. |
+
+## SOL assignments or role decisions look wrong
+
+1. Confirm `roles` is configured in both the managed website connection and WordPress scopes.
+2. Complete a fresh OIDC login; opening the Explorer or tester does not refresh provider data.
+3. Select an organization and **Filter** in the Role Explorer. Unit and role filters are optional; the Explorer includes stored dated assignments, not just active ones.
+4. Use **Test a User** with an exact WordPress username or user ID to inspect active stored assignments and the winning saved rule.
+5. Check assignment dates, rule order, organization ancestry, and the site's WordPress default role.
+6. Review the `roles` component in **Scouting OIDC > Logging**. Missing graphs leave data unchanged; invalid graphs are skipped and logged. Enable debug logs temporarily if needed to inspect skipped synchronization.
+
+A default-role preview is not a guarantee of successful login; provider,
+identity-binding, and new-account checks still apply. See
+[SOL Roles and Mapping](SOL-Roles-and-Mapping).
+
+## WooCommerce ordering is unexpectedly allowed or denied
+
+Check **Product data > SOL Access** on the product, or on the parent product
+for a variation. Confirm both allow and deny selections and their independent
+matching switches:
+
+* Empty allow fields allow customers, including guests, unless a deny matches.
+* With both allow fields populated, OR is the default unless **Require both organisation and role** is enabled.
+* AND matching requires both conditions on the same active assignment.
+* Descendants are included by default; a selected region can match group assignments.
+* Any deny match overrides all allow matches, unlike login rule ordering.
+
+Refresh the customer's SOL data through a new OIDC login and retry the cart.
+See [WooCommerce SOL Access](WooCommerce-SOL-Access) for examples and enforcement
+boundaries.
 
 ## Log storage or cleanup needs attention
 

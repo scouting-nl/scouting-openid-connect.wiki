@@ -9,9 +9,32 @@ remains the recovery path.
 
 ## Does the plugin import Scouts Online roles into WordPress roles?
 
-No. The plugin authenticates the person through Scouts Online, but WordPress
-roles and capabilities remain local. New OIDC users receive the site's default
-WordPress role. See [[Account Management and Authorization]].
+Yes, since 2.7.0. Enable the optional `roles` scope and configure **Scouting OIDC >
+SOL Role Mapping**. Only the first matching rule applies, assigning one
+plugin-managed WordPress role or denying OIDC login. Other independently
+managed roles are retained. Unmatched users receive the WordPress default role.
+See [SOL Roles and Mapping](SOL-Roles-and-Mapping).
+
+## Why is the SOL Role Explorer empty?
+
+Select an organization and select **Filter** first. Unit and role filters are
+optional. If no choices or assignments are available, configure the `roles`
+scope on both sides and complete a fresh OIDC login with the relevant user.
+The Explorer shows stored synchronized data, not a live SOL directory.
+
+## Do multiple SOL roles give a user multiple mapped WordPress roles?
+
+No. Multiple SOL assignments are supported, but only the first matching mapping
+rule applies one plugin-managed WordPress role. All conditions in that rule must
+match the same active assignment.
+
+## Can I restrict WooCommerce ordering to regional members, not their groups?
+
+Yes. Select the region under the product's allowed SOL organizations and clear
+**Include descendant organisations** in the allow section. To require a role as
+well, populate the role field and enable **Require both organisation and role**.
+Review deny rules separately: any matching deny takes precedence.
+See [WooCommerce SOL Access](WooCommerce-SOL-Access).
 
 ## Can parents or guardians sign in?
 
@@ -52,9 +75,11 @@ for known plus-addressed OIDC aliases. See [Account Management and Authorization
 
 ## Does uninstall remove all user data?
 
-No. Uninstall removes plugin settings, OIDC-specific metadata, transients, and
-the plugin log table. It does not remove WordPress user accounts, their core
-profile fields, or previously synchronized WooCommerce data. See [Users, Privacy
+No. Uninstall removes plugin settings, OIDC-specific user metadata, transients,
+the log and SOL role tables, and product organization/role restriction lists.
+It does not remove WordPress user accounts, assigned WordPress roles, core
+profile fields, previously synchronized WooCommerce customer data, or the product
+matching-mode checkbox metadata. See [Users, Privacy
 and Data Lifecycle](Users-and-Data-Lifecycle#deactivation-and-uninstall).
 
 ## Where should I report a security issue?
