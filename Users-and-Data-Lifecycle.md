@@ -58,10 +58,20 @@ needs. Profile fields displayed by the plugin are read-only because the provider
 is the source of those values.
 
 Birthdate and gender keep the normal white field background. The birthdate
-input is read-only. The gender selector currently uses a `readonly` attribute,
-which browsers do not support on a select: its visible selection can be changed,
-but the plugin does not save that selection to SOL gender metadata through the
-profile form. The next OIDC synchronization supplies the provider's value again.
+input is read-only.
+
+In the unreleased plugin changes, the gender selector remains an enabled native
+dropdown, but every option except the current synchronized SOL value is disabled.
+It can receive keyboard focus and be opened normally, but another value cannot
+be selected. A provider value outside the standard options is displayed as the
+sole enabled, selected option rather than replaced with a different value.
+Accessible help associated with the dropdown explains: **Managed by Scouts
+Online. Update your gender there.**
+
+The profile form does not save changes to SOL gender metadata. Update gender in
+Scouts Online; the next successful OIDC login synchronizes the provider's value.
+Released versions through 2.7.0 use an unsupported `readonly` attribute on the
+select, allowing its visible selection to change without saving that change.
 
 ## WooCommerce synchronization
 
