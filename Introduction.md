@@ -17,8 +17,8 @@ OIDC login can be started.
 * Discovery, signing-key retrieval, ID token validation, and UserInfo retrieval.
 * Local user creation and updates based on a Scouts Online member ID and OIDC subject.
 * Optional synchronization of selected profile fields and WooCommerce address fields.
-* Optional SOL assignment synchronization, a Role Explorer, and ordered WordPress role-mapping and OIDC login rules.
-* WooCommerce product ordering restrictions based on active SOL organizations and roles.
+* Optional SOL assignment synchronization, a Role Explorer, and WordPress role-mapping and OIDC login rules with all-match evaluation and deny precedence.
+* WooCommerce product ordering restrictions based on active SOL organizations and roles, with optional product or global SOL sign-in requirements.
 * Configurable post-login redirects and logout via the provider.
 * Site Health checks, an administrator log screen, log export, and daily log retention cleanup.
 
@@ -48,7 +48,7 @@ WordPress and the plugin. See [HTTPS and reverse proxies](OpenID-Connect#https-a
 | OIDC subject (`sub`) | The stable identity value used to bind a SOL identity to a local account. |
 | SOL member ID | The value used as the WordPress username for an OIDC-created account. |
 | SOL assignment | A dated relationship between a member and a SOL role in an organization unit. |
-| Plugin-managed WordPress role | The single local role tracked and reconciled by SOL role mapping; other independently managed roles are preserved. |
+| Plugin-managed WordPress roles | All local roles granted and tracked by SOL role mapping; obsolete grants are removed at successful OIDC login and independently managed roles are preserved. |
 
 ## What to read next
 

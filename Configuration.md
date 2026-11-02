@@ -69,6 +69,7 @@ The **General Settings** section controls how the plugin manages local accounts.
 | Store address to local profile | Disabled | Stores address data; requires the `address` scope. |
 | Use WooCommerce phone number and address fields | Disabled | Stores enabled phone and address data in WooCommerce fields when WooCommerce is installed. |
 | Allow new user accounts | Enabled | Creates a local WordPress user after a successful SOL login when no matching SOL member ID exists. |
+| Default role alongside mapped roles | Disabled | Adds the WordPress default role when an allow rule grants roles, for new and existing users. Shown only with the `roles` scope enabled; unmatched existing users receive no replacement role. |
 | When an email already exists | Add plus addressing | Adds the SOL member ID to the local part of the email address, or stops account creation when configured to error. |
 | Redirect only SOL users | Enabled | Applies the configured post-login redirect only to SOL users. |
 | After a successful login redirect user to | Frontpage | Chooses no change, the front page, dashboard, or a custom URL. |
@@ -98,11 +99,29 @@ shortcode. See [Redirect back](Shortcodes#redirect-back).
 Version 2.7.0 adds two administrator pages under **Scouting OIDC**:
 
 * **SOL Role Explorer** shows synchronized assignments after selecting an organization and applying the filter.
-* **SOL Role Mapping** controls local OIDC login decisions and one plugin-managed WordPress role. The first matching rule wins; unmatched users use the WordPress default role.
+* **SOL Role Mapping** combines roles from every matching allow rule; any matching deny blocks OIDC login. New unmatched users receive the WordPress default role. On the plugin **Settings** page, **Also assign the WordPress default role when a mapping grants roles** optionally adds that role alongside mapped roles for both new and existing users; it is disabled by default. Existing unmatched users receive no replacement role. Successful logins remove obsolete plugin-granted roles and preserve manual roles.
+
+When the `roles` scope is disabled, both SOL role pages and the additional-default-role
+setting are hidden. Saved mappings and WooCommerce organization/role restrictions
+are paused and preserved. Existing WordPress roles remain unchanged on login;
+new accounts receive the WordPress default role. WooCommerce SOL sign-in-only
+requirements remain active. Enable `roles` under **OpenID Connect Settings > Scopes**
+and complete a fresh OIDC login to synchronize assignments.
+
+Mapping conditions accept multiple organizations, units, and SOL roles with
+**Is one of** or **Is not one of**. Values within a condition are alternatives;
+all populated conditions must match the same active assignment. Exclusions
+apply to that assignment, not to all assignments belonging to the user.
 
 WooCommerce products also have a **Product data > SOL Access** tab for separate
 organization and role allow/deny restrictions. Any product deny match wins,
-unlike first-match login mapping.
+as it does for login mapping.
+
+The product tab also offers **Require SOL sign-in**, off by default. For every
+product at once, enable **Require a signed-in SOL account for all products**
+under **WooCommerce > Settings > Products > General > SOL Access**. The global
+switch overrides unchecked product settings. Either requirement blocks guests
+and non-SOL accounts at purchase, add-to-cart, and cart/checkout validation.
 
 Use [SOL Roles and Mapping](SOL-Roles-and-Mapping) and
 [WooCommerce SOL Access](WooCommerce-SOL-Access) for detailed setup and tests.

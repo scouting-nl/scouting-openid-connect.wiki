@@ -12,7 +12,7 @@ boundaries and the path a successful login takes.
 | `Session` | Stores short-lived OIDC request data in WordPress transients, keyed by a secure session cookie. |
 | `User` | Creates, updates, binds, and signs in WordPress users. |
 | `RolesDatabase` and `RolesSync` | Maintain five SOL graph tables and synchronize validated UserInfo role data. |
-| `RolesAuthorization` | Evaluates active assignments and ordered login-mapping rules, then reconciles the plugin-managed WordPress role. |
+| `RolesAuthorization` | Evaluates active assignments against every login-mapping rule, then reconciles all plugin-managed WordPress roles; any matching deny blocks login. |
 | `RolesAdmin` and `RolesExplorer` | Provide mapping rules, user previews, contextual help, and read-only assignment browsing. |
 | `WooCommerceRestrictions` | Applies product allow/deny conditions to WooCommerce purchase and cart validation. |
 | `Settings` | Registers OIDC and general administrator settings. |
@@ -42,7 +42,7 @@ sequenceDiagram
     SOL->>WordPress: User claims
     WordPress->>WordPress: Create or update local user
     WordPress->>WordPress: Synchronize optional SOL role graph
-    WordPress->>WordPress: Evaluate login mapping and apply managed role, or stop if denied
+    WordPress->>WordPress: Evaluate all login rules and apply managed roles, or stop if denied
     WordPress->>WordPress: Set WordPress auth cookie for allowed login
     WordPress->>Browser: Redirect after login
 ```
@@ -81,7 +81,7 @@ validated and the UserInfo `sub` matches the validated token subject.
 * When automatic account creation is enabled, a new WordPress account is created when no matching SOL member ID exists.
 * If the provider email already belongs to another WordPress account, the configured duplicate-email policy determines whether a plus-addressed email is used or login stops with an error.
 * Role synchronization and mapping happen after account creation/update and before sign-in. A deny can leave a created or updated account without completing login.
-* The first matching rule controls OIDC login and one managed WordPress role; unmatched users use the WordPress default role. Independently managed roles remain intact.
+* All matching allow rules contribute WordPress roles; any matching deny blocks OIDC login. New unmatched users receive the default role. Plugin Settings can optionally add it alongside mapped roles for new and existing users. Existing unmatched users receive no replacement role. Successful logins reconcile positively owned roles and preserve independent roles.
 
 See [General settings](Configuration#general-settings) for administrator-facing controls.
 

@@ -62,16 +62,18 @@ Use the fully qualified `\WP_User` type in namespaced code, or import it with a
 
 ## Role assignment guidance
 
-Since 2.7.0, the plugin maps synchronized SOL assignments to one managed
-WordPress role before setting the authentication cookie and firing login
+Since 2.7.0, the plugin maps synchronized SOL assignments to all matching
+WordPress roles before setting the authentication cookie and firing login
 actions. Prefer the built-in [SOL role mapping](SOL-Roles-and-Mapping) for this
 use case rather than duplicating it in an integration.
 
 The `scouting_oidc_user_register` action runs before role synchronization and
-mapping, so it must not assume either has completed. Custom role reconciliation
-after login needs a trustworthy entitlement source and must avoid managing the
-same role the plugin tracks. A role independently added by an integration is not
-automatically revoked by changing the mapped role.
+mapping, so it must not assume either has completed. New OIDC accounts are
+created without an initial role; mapping or the unmatched-user default is
+assigned afterward. Custom role reconciliation after login needs a trustworthy
+entitlement source and must avoid managing the same roles the plugin tracks.
+A role independently added by an integration is not automatically revoked by
+changing the mapped roles.
 
 Avoid role changes based only on an email address, display name, or URL request
 parameter. Apply least privilege, log administrative role changes appropriately,

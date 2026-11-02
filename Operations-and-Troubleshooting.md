@@ -82,7 +82,7 @@ causes include:
 | Account is already linked to another identity | Do not change account metadata manually. Investigate the existing binding before granting access. |
 | Email address is already in use | Adjust the duplicate-email policy or resolve the existing WordPress account according to your identity policy. |
 | New user is not created | Enable **Allow new user accounts**, or create and correctly bind the intended local account through your controlled process. |
-| Scouts Online role is not permitted | Inspect the first matching saved rule under **SOL Role Mapping** using **Test a User**. A later allow does not override an earlier deny. |
+| Scouts Online role is not permitted | Inspect all matching saved rules under **SOL Role Mapping** using **Test a User**. Any matching deny blocks login regardless of order. |
 | Access level could not be updated | Check that the selected WordPress role still exists and review `roles` component logs for a mapping failure. |
 
 ## SOL assignments or role decisions look wrong
@@ -90,13 +90,19 @@ causes include:
 1. Confirm `roles` is configured in both the managed website connection and WordPress scopes.
 2. Complete a fresh OIDC login; opening the Explorer or tester does not refresh provider data.
 3. Select an organization and **Filter** in the Role Explorer. Unit and role filters are optional; the Explorer includes stored dated assignments, not just active ones.
-4. Use **Test a User** with an exact WordPress username or user ID to inspect active stored assignments and the winning saved rule.
-5. Check assignment dates, rule order, organization ancestry, and the site's WordPress default role.
+4. Use **Test a User** with an exact WordPress username or user ID to inspect active stored assignments and every matching saved rule.
+5. Check assignment dates, deny conditions, organization ancestry, the site's WordPress default role, and the plugin Settings option to add the default role alongside mapped roles. Rule order does not affect authorization. Role removals occur at successful OIDC login, not in the background.
 6. Review the `roles` component in **Scouting OIDC > Logging**. Missing graphs preserve stored records but make assignments unavailable for authorization: configured mapping rules block login, and restricted products fail closed for signed-in users. Without mapping rules, ordinary login still works. Invalid graphs or failed synchronization writes stop OIDC login before role mapping. Enable the optional `roles` scope in both systems and complete a fresh successful login to restore authorization; this is also required after upgrading to the freshness check.
 
 A default-role preview is not a guarantee of successful login; provider,
 identity-binding, and new-account checks still apply. See
 [SOL Roles and Mapping](SOL-Roles-and-Mapping).
+
+Date-only SOL start and end dates use Europe/Amsterdam, not the WordPress
+timezone. End dates are inclusive; stored timestamps and Explorer output are
+UTC. A UTC start timestamp on the previous date is expected. Complete a fresh
+OIDC login to replace previously stored dates after a date-normalization update.
+See [Assignment dates and timezone](SOL-Roles-and-Mapping#assignment-dates-and-timezone).
 
 ## WooCommerce ordering is unexpectedly allowed or denied
 
@@ -104,11 +110,13 @@ Check **Product data > SOL Access** on the product, or on the parent product
 for a variation. Confirm both allow and deny selections and their independent
 matching switches:
 
-* Empty allow fields allow customers, including guests, unless a deny matches.
+* Check the product and global **Require SOL sign-in** settings first; either blocks guests and non-SOL accounts.
+* With the `roles` scope disabled, saved organization/role rules are paused; SOL sign-in requirements still apply.
+* Empty allow fields allow customers, including guests, unless a deny matches or SOL sign-in is required. Unavailable assignment data blocks signed-in customers on assignment-restricted products.
 * With both allow fields populated, OR is the default unless **Require both organisation and role** is enabled.
 * AND matching requires both conditions on the same active assignment.
 * Descendants are included by default; a selected region can match group assignments.
-* Any deny match overrides all allow matches, unlike login rule ordering.
+* Any deny match overrides all allow matches, as it does for login mapping.
 
 Refresh the customer's SOL data through a new OIDC login and retry the cart.
 See [WooCommerce SOL Access](WooCommerce-SOL-Access) for examples and enforcement

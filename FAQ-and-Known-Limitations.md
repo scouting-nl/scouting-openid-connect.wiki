@@ -10,9 +10,11 @@ remains the recovery path.
 ## Does the plugin import Scouts Online roles into WordPress roles?
 
 Yes, since 2.7.0. Enable the optional `roles` scope and configure **Scouting OIDC >
-SOL Role Mapping**. Only the first matching rule applies, assigning one
-plugin-managed WordPress role or denying OIDC login. Other independently
-managed roles are retained. Unmatched users receive the WordPress default role.
+SOL Role Mapping**. Every matching allow rule contributes a WordPress role;
+any matching deny blocks OIDC login. Other independently managed roles are
+retained. New unmatched users receive the WordPress default role. Plugin Settings
+can optionally add the default role alongside mapped roles for new and existing
+users; this is disabled by default. Existing unmatched users receive no replacement role.
 See [SOL Roles and Mapping](SOL-Roles-and-Mapping).
 
 ## Why is the SOL Role Explorer empty?
@@ -24,9 +26,19 @@ The Explorer shows stored synchronized data, not a live SOL directory.
 
 ## Do multiple SOL roles give a user multiple mapped WordPress roles?
 
-No. Multiple SOL assignments are supported, but only the first matching mapping
-rule applies one plugin-managed WordPress role. All conditions in that rule must
-match the same active assignment.
+Yes. All matching allow rules contribute roles, with duplicates assigned once.
+All conditions within each rule must match the same active assignment. Any
+matching deny blocks login. At a successful OIDC login, obsolete plugin-granted
+roles are removed and independently assigned roles are preserved. User profiles
+show both categories and allow authorized administrators to edit multiple manual roles.
+
+## Can one mapping rule select multiple organizations, units, or SOL roles?
+
+Yes. Choose multiple values and **Is one of** or **Is not one of** per condition.
+All populated conditions must match the same active assignment; values within
+a condition are alternatives. Exclusions do not assert that a user has no such
+assignments elsewhere. Use an explicit deny rule for that policy. See
+[SOL Roles and Mapping](SOL-Roles-and-Mapping#multiple-values-and-exclusions).
 
 ## Can I restrict WooCommerce ordering to regional members, not their groups?
 
@@ -35,6 +47,15 @@ Yes. Select the region under the product's allowed SOL organizations and clear
 well, populate the role field and enable **Require both organisation and role**.
 Review deny rules separately: any matching deny takes precedence.
 See [WooCommerce SOL Access](WooCommerce-SOL-Access).
+
+## Can customers bypass product restrictions by logging out?
+
+A guest cannot satisfy an organization/role allow rule, but deny-only rules do
+not identify logged-out customers. Enable **Require SOL sign-in** in the
+product's **SOL Access** tab to block guests and non-SOL accounts. Alternatively,
+enable the global requirement under **WooCommerce > Settings > Products** for
+all products. Both switches are off by default. Cart items are revalidated after
+logout, so they cannot be checked out as a guest when sign-in is required.
 
 ## Can parents or guardians sign in?
 
@@ -79,8 +100,7 @@ No. Uninstall removes plugin settings, OIDC-specific user metadata, transients,
 the log and SOL role tables, and product organization/role restrictions including
 their matching-mode settings.
 It revokes roles positively tracked as added by the plugin, but preserves
-pre-existing roles and ambiguous legacy development-version assignments
-(including their old tracking markers for manual review).
+pre-existing or independently assigned roles.
 It does not remove WordPress user accounts, independently assigned WordPress roles, core
 profile fields, or previously synchronized WooCommerce customer data. See [Users, Privacy
 and Data Lifecycle](Users-and-Data-Lifecycle#deactivation-and-uninstall).

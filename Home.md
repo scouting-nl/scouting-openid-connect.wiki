@@ -52,7 +52,7 @@ before testing login.
 * [[Operations and Troubleshooting]] covers Site Health, logging, cron maintenance, and common recovery paths.
 * [Users, Privacy and Data Lifecycle](Users-and-Data-Lifecycle) explains stored claims, WooCommerce synchronization, retention, and uninstall behavior.
 * [Account Management and Authorization](Account-Management-and-Authorization) describes provisioning, WordPress roles, account binding, and offboarding.
-* [SOL Roles and Mapping](SOL-Roles-and-Mapping) covers the optional `roles` scope, synchronization, the Role Explorer, ordered rules, and user testing.
+* [SOL Roles and Mapping](SOL-Roles-and-Mapping) covers the optional `roles` scope, synchronization, assignment dates, the Role Explorer, all-match rules, and user testing.
 * [WooCommerce SOL Access](WooCommerce-SOL-Access) explains product restrictions, descendant matching, combined conditions, and deny precedence.
 * [Migration, Backup and Recovery](Migration-Backup-and-Recovery) provides deployment and recovery runbooks.
 * [Developer Integration](Developer-Integration) documents stable plugin actions for custom integrations.

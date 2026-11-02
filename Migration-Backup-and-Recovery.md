@@ -11,7 +11,7 @@ reverse proxy, restoring a backup, or rotating OIDC credentials.
 4. Record the current Site Health results and the next scheduled log cleanup.
 5. Ensure at least one administrator can use the normal WordPress username/password login as a recovery route.
 6. Plan a verified SOL login with a non-administrator test account after the change.
-7. Record SOL role-mapping rule order, the WordPress default role, provider `roles` scope, and any WooCommerce SOL Access restrictions.
+7. Record SOL role-mapping rules, the additional-default-role setting, the WordPress default role, provider `roles` scope, and any WooCommerce SOL Access restrictions.
 
 Back up the five SOL role-data tables, mapping settings, managed-role user
 metadata, and product restriction metadata along with the rest of the WordPress
@@ -68,7 +68,7 @@ Then:
 3. Open **Tools > Site Health** to validate log storage and cleanup scheduling.
 4. Confirm the log table schema is available; deactivate and reactivate the plugin only if Site Health identifies missing log storage.
 5. Test a complete provider login and normal WordPress administrator login.
-6. Review restored SOL assignments, rule order, the default role, and product restrictions. Restored data may grant outdated access until a fresh OIDC synchronization; missing role claims will not clear it.
+6. Review restored SOL assignments, all matching rules, the additional-default-role setting, role ownership, the default role, and product restrictions. Restored data may grant outdated access until a fresh OIDC synchronization; missing role claims preserve stored records but make assignments unavailable for authorization.
 
 ## Rotating the Client Secret
 

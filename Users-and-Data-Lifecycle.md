@@ -19,7 +19,7 @@ For an account created through Scouting OpenID Connect, the plugin uses:
 | `scouting_oidc_subject` user metadata | OIDC `sub` | Binds the local account to the provider identity. |
 | `scouting_oidc_user` user metadata | Plugin value | Marks an account as an OIDC-created account. |
 | `scouting_oidc_sol_url` user metadata | UserInfo profile URL | Enables the **View in SOL** action in the WordPress Users list. |
-| `scouting_oidc_managed_wordpress_role` user metadata | The applied role-mapping decision | Tracks which WordPress role the plugin manages. |
+| `scouting_oidc_owned_wordpress_role` user metadata | Roles actually added by the plugin | Tracks the list of plugin-owned WordPress roles for reconciliation and uninstall. |
 
 The subject binding prevents a different provider identity from taking over a
 local account with the same member ID. Do not change `scouting_oidc_subject`
@@ -57,6 +57,12 @@ Review these options regularly and enable only claims that the site genuinely
 needs. Profile fields displayed by the plugin are read-only because the provider
 is the source of those values.
 
+Birthdate and gender keep the normal white field background. The birthdate
+input is read-only. The gender selector currently uses a `readonly` attribute,
+which browsers do not support on a select: its visible selection can be changed,
+but the plugin does not save that selection to SOL gender metadata through the
+profile form. The next OIDC synchronization supplies the provider's value again.
+
 ## WooCommerce synchronization
 
 When WooCommerce is installed and **Use WooCommerce phone number and address
@@ -83,6 +89,10 @@ data for inspection but marks it unavailable for authorization. A per-user
 A valid explicitly empty assignment list removes that user's previous
 assignments. Removing the optional `roles` scope disables authorization against
 stored assignments without deleting them.
+
+Date-only assignment boundaries use Europe/Amsterdam and are converted to UTC
+for storage and authorization. End dates are inclusive. The Explorer shows the
+stored UTC timestamps; see [Assignment dates and timezone](SOL-Roles-and-Mapping#assignment-dates-and-timezone).
 
 The SOL Role Explorer exposes this stored data only to administrators with
 `manage_options`. It includes linked user names and assignment dates, but no
@@ -136,14 +146,12 @@ Uninstalling the plugin removes:
 * Plugin discovery, JWKS, and session transients.
 * Plugin-specific OIDC user metadata, including the managed-role tracking key.
 * The plugin log table and five SOL role-data tables.
-* WooCommerce product allowed and denied organization/role ID lists and their descendant-matching and require-both settings.
+* WooCommerce product allowed and denied organization/role ID lists, their descendant-matching and require-both settings, and product/global SOL sign-in requirements.
 
 Uninstalling revokes WordPress roles positively tracked as added by the plugin
 before deleting its ownership metadata. Pre-existing or independently assigned
-roles are preserved. Legacy development-version role markers do not prove
-ownership; those roles and their `scouting_oidc_managed_wordpress_role` markers
-are retained for manual review rather than automatic removal. New assignments
-use `scouting_oidc_owned_wordpress_role` only when the plugin adds a role.
+roles are preserved. Assignments use `scouting_oidc_owned_wordpress_role` to
+store the list of roles actually added by the plugin.
 If a tracked role cannot be revoked, uninstall stops before removing its marker.
 
 Uninstalling does **not** remove the underlying WordPress user accounts, their

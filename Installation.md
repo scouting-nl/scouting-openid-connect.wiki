@@ -57,9 +57,12 @@ The optional `roles` scope must be enabled in both WordPress and the managed
 website connection before new SOL role data can be synchronized.
 
 Review **Settings > General > New User Default Role** before the first OIDC
-login after upgrading: when no mapping rule matches, that role becomes the
-plugin-managed role on repeat logins as well as for new users. Independently
-managed roles are retained.
+login after upgrading: unmatched new users receive that role. On the plugin
+Settings page, optionally enable adding that role alongside mapped roles for
+new and existing users; it is disabled by default. Existing unmatched users
+receive no replacement role. All matching allow rules contribute roles, any deny
+blocks login, and obsolete plugin-granted roles are removed at each successful
+OIDC login. Independently managed roles are retained.
 
 1. Keep a working ordinary WordPress administrator account as a recovery route.
 2. Verify role tables can be created or upgraded with the site's database permissions.
