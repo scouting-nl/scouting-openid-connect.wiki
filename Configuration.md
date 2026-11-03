@@ -5,6 +5,9 @@ Online, then copy its values into WordPress.
 
 ## Create the managed website connection
 
+Before you start, make sure your account has the `webmaster` role in
+[SOL 3 (mijn.scouting.nl)](https://mijn.scouting.nl/).
+
 1. Sign in at [login.scouting.nl](https://login.scouting.nl).
 2. Open **Managed websites** and choose **Add OpenID Connect connection**.
 3. Enter a recognizable name for the WordPress site.
@@ -42,15 +45,21 @@ section.
 | `phone` | When phone storage is enabled | Optional local or WooCommerce phone field. |
 | `roles` | When SOL role data is needed | Synchronizes organizations, units, roles, and user assignments for role mapping, the Role Explorer, and WooCommerce SOL Access. |
 
-The scope set in WordPress and the scope set on the managed website connection
-must agree. The Site Health page reports missing required scopes and enabled
-profile features without the required scope.
+Every scope requested in WordPress must also be enabled for this website under
+[Managed websites at login.scouting.nl](https://login.scouting.nl/managed-websites).
+This includes the optional `roles` scope when using SOL role features. The Site
+Health page reports missing required scopes and enabled profile features without
+the required scope, but only checks the WordPress configuration. Provider
+discovery cannot verify the permissions granted to an individual connection.
+For rejected scopes, follow [scope error recovery](Operations-and-Troubleshooting#scope-errors).
 
 To store address or phone data, explicitly add the corresponding scope in both
 systems and enable **Store address to local profile** or **Store phone number to
 local profile** below. Requesting a scope alone does not enable local storage.
-The WooCommerce synchronization option uses those same enabled storage settings;
-it does not enable the scopes or storage options automatically.
+The storage settings control which SOL values are refreshed. WooCommerce
+synchronization copies stored values and does not enable scopes or storage
+options automatically. Previously stored values can still be copied after a
+storage option is disabled. See [WooCommerce synchronization](Users-and-Data-Lifecycle#woocommerce-synchronization).
 
 The `roles` scope is optional for basic login. Configure it on both sides and
 complete a fresh OIDC login before expecting role choices or assignments to

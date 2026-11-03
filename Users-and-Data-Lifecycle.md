@@ -57,15 +57,32 @@ Review these options regularly and enable only claims that the site genuinely
 needs. Profile fields displayed by the plugin are read-only because the provider
 is the source of those values.
 
+Users should update their information in [SOL 3 (mijn.scouting.nl)](https://mijn.scouting.nl/).
+Values are refreshed during OIDC sign-in, not continuously. Disabling an optional
+field stops refreshing its SOL metadata but does not erase previously stored
+values. For an enabled field, a blank SOL value clears the corresponding stored
+value at the next sign-in.
+
 ## WooCommerce synchronization
 
 When WooCommerce is installed and **Use WooCommerce phone number and address
-fields** is enabled, the plugin mirrors enabled data into WooCommerce customer
+fields** is enabled, the plugin copies stored profile data into WooCommerce customer
 metadata:
 
 * First and last name: billing and shipping names.
 * Phone number: billing and shipping phone fields.
 * Address: billing and shipping address, postcode, city, and country fields.
+
+Stored phone and address values can still be copied even after their optional
+SOL storage settings are disabled. Those settings stop refreshing the SOL
+metadata; they do not erase it or independently disable WooCommerce copying.
+
+Blank names and phone numbers are skipped. An entirely blank address is also
+skipped, leaving existing WooCommerce address values unchanged. If any address
+component remains populated, all mapped billing and shipping address fields are
+updated, including blank components. For example, a blank SOL postcode clears an
+existing WooCommerce postcode when the street or another address component is
+still populated.
 
 This duplicates personal data outside the plugin-specific metadata. Disabling
 the setting stops future synchronization; it does not remove values already

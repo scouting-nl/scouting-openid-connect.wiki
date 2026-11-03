@@ -24,6 +24,8 @@ and log messages.
 The existing Site Health checks do not replace testing SOL role synchronization,
 mapping outcomes, or WooCommerce product access. A healthy provider response
 alone does not prove that the optional role graph is present or up to date.
+The scope check only validates WordPress settings. Provider discovery cannot
+confirm which scopes are enabled for your individual managed website connection.
 
 ## Logging and retention
 
@@ -69,6 +71,23 @@ connection and WordPress. Check:
 * `openid`, `membership`, `profile`, and `email` are allowed in Scouts Online and configured in WordPress.
 * PKCE is enabled in the managed website connection.
 * The requesting member belongs to an organization allowed by the connection.
+
+### Scope errors
+
+An `invalid_scope` error or a message such as `Check the roles scope.` means the
+provider rejected a requested scope. The same recovery applies to `address`,
+`phone`, and the required scopes, not just `roles`. Updated plugin versions
+explain the rejection on the login page; older versions may show the terse
+provider message.
+
+Users should contact the website administrator. Administrators should:
+
+1. Compare **Scouting OIDC > Settings > OpenID Connect Settings > Scopes** with the scopes enabled for this website at [Managed websites at login.scouting.nl](https://login.scouting.nl/managed-websites).
+2. Enable each requested scope for that connection, or remove optional scopes that the site does not use from WordPress.
+3. Keep `openid`, `membership`, `profile`, and `email` enabled in both places. If using SOL role mapping or assignment-based product restrictions, keep `roles` enabled in both places too.
+4. Save the settings and start a fresh login rather than reusing a callback URL.
+
+A green Site Health result does not verify provider-side connection permissions.
 
 ## User cannot be created or signed in
 
