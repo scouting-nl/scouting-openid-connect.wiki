@@ -101,6 +101,9 @@ A valid explicitly empty assignment list removes that user's previous
 assignments. Removing the optional `roles` scope disables authorization against
 stored assignments without deleting them.
 
+The table columns, logical relationships, and other WordPress storage locations
+are documented in [Architecture](Architecture#persistent-data-and-database-schema).
+
 Date-only assignment boundaries use Europe/Amsterdam and are converted to UTC
 for storage and authorization. End dates are inclusive. The Explorer shows the
 stored UTC timestamps; see [Assignment dates and timezone](SOL-Roles-and-Mapping#assignment-dates-and-timezone).

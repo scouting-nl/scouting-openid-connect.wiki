@@ -78,6 +78,47 @@ discovered end-session endpoint. It includes the stored ID token as an
 `id_token_hint` when available. When no usable provider logout URL or ID token
 is available, it falls back to the WordPress home URL.
 
+## Login duration and returning visitors
+
+SOL login creates a persistent WordPress login, equivalent to **Remember Me**.
+WordPress defaults to 14 days; other plugins or the `auth_cookie_expiration`
+filter can change this. Closing the browser does not normally end that login.
+The plugin's separate one-hour OIDC cookie and transients hold login-flow data;
+they do not set the WordPress login lifetime.
+
+Returning with a valid WordPress cookie does not fetch fresh UserInfo or
+recheck provider-side access. Profile and SOL role synchronization happen during
+the OIDC login flow, not on every visit or on a background schedule.
+
+### Refresh tokens
+
+The [SOL discovery document](https://login.scouting.nl/.well-known/openid-configuration)
+advertises the `refresh_token` grant. A tested token response included a refresh
+token and `expires_in: 3600`, but no refresh-token expiry metadata.
+`expires_in` describes the access token's one-hour lifetime, not the refresh token.
+The refresh token's absolute lifetime, inactivity timeout, and rotation policy
+still need confirmation from the provider. Missing expiry metadata does not
+mean unlimited validity.
+
+The plugin does not currently persist or use refresh tokens. Before adding
+refresh-based revalidation, verify on a staging connection that a fresh access
+token and UserInfo reflect changed roles and that lost website eligibility is
+enforced. Successful refreshing alone does not establish current authorization.
+Never put tokens or client secrets in logs, screenshots, or public reports.
+
+### Silent authentication with prompt=none
+
+Periodic authorization requests with `prompt=none` are a possible alternative
+to storing refresh tokens, but are **not implemented** and SOL support must be
+tested. This still involves a browser redirect. If SOL can authenticate without
+interaction, the normal protected authorization-code flow can fetch fresh
+UserInfo and reapply local role rules.
+
+`login_required` or `interaction_required` means silent authentication could not
+finish; it is not proof of revoked membership. A future implementation needs
+normal sign-in fallback, state/nonce/PKCE validation, redirect-loop prevention,
+and a defined outage policy before relying on it for protected access.
+
 ## HTTPS and reverse proxies
 
 OIDC login requires the browser-facing site to use HTTPS. The plugin sets a

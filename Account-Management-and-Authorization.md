@@ -94,15 +94,28 @@ WooCommerce ordering restrictions are configured separately in
 
 The managed website connection controls which organizations may authenticate.
 The plugin refreshes SOL assignments and applies role mapping at OIDC login;
-it does not continuously reconcile accounts, revoke existing sessions, or
-restrict ordinary WordPress password logins. Missing role claims retain stored
-assignments for inspection but make them unavailable for authorization.
+it does not continuously reconcile accounts or restrict ordinary WordPress
+password logins. Missing role claims retain stored assignments for inspection
+but make them unavailable for authorization.
 Do not rely on provider changes alone for immediate offboarding.
+
+**Since 2.7.1:** when a completed SOL authentication flow is denied by
+the local role policy, the plugin invalidates that user's existing WordPress
+sessions and removes plugin-managed WordPress roles. Manual roles, the account,
+and its stored data remain. Cleanup failures are logged. This does not disable
+future password login or automatically delete the account.
+
+This is not SOL revocation monitoring. If SOL refuses authentication before
+returning a usable authorization code and UserInfo, the plugin cannot identify
+and clean up the account through this flow. A returning visitor with a valid
+WordPress cookie is not automatically sent through SOL again. Changes to
+mapping rules alone also do not immediately terminate existing sessions.
+See [Login duration and returning visitors](OpenID-Connect#login-duration-and-returning-visitors).
 
 Establish an offboarding process that covers:
 
 1. Removing or downgrading the local WordPress role.
-2. Reviewing content ownership and commerce records.
+2. Invalidating existing WordPress sessions and reviewing content ownership and commerce records.
 3. Deciding whether to retain or delete the account according to the site's retention policy.
 4. Reviewing optional profile data, WooCommerce data, and logs.
 5. Removing access at the provider connection level when the change applies to an organization or connection.

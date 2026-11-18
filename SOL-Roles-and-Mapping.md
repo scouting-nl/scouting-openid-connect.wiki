@@ -44,6 +44,12 @@ freshness check, users must complete a fresh OIDC login before their assignments
 can authorize access. Failed synchronization does not revoke existing sessions,
 remove already assigned WordPress roles, or erase previously persisted data.
 
+**Since 2.7.1:** after fresh role synchronization, a denied local login decision
+invalidates the user's existing WordPress sessions and removes plugin-managed
+roles, preserving manual roles and the account. This is separate from failed
+synchronization and does not detect SOL revocations in the background. See
+[Offboarding and access removal](Account-Management-and-Authorization#offboarding-and-access-removal).
+
 ### Assignment dates and timezone
 
 Date-only SOL assignment values are interpreted in **Europe/Amsterdam**,
