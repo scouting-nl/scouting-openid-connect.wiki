@@ -7,6 +7,19 @@ WordPress username/password form. When OIDC is not configured or a secure OIDC
 session cannot be started, the Scouting option is not usable and the normal form
 remains the recovery path.
 
+## How long does a Scouting login last?
+
+14 days by default, the same as **Remember Me** in WordPress. Since 2.7.2, the
+login can be renewed automatically while someone keeps visiting the site, up to
+30 days after their last SOL login. Select **Refresh Token** for the managed
+website connection to use this. See
+[Session refresh](OpenID-Connect#session-refresh).
+
+## When are profile data and SOL roles updated?
+
+At every SOL login. With refresh tokens, also on the first visit after 24 hours.
+Changes in Scouts Online are not known to the site before then.
+
 ## Does the plugin import Scouts Online roles into WordPress roles?
 
 Yes, since 2.7.0. Enable the optional `roles` scope and configure **Scouting OIDC >
@@ -28,8 +41,8 @@ The Explorer shows stored synchronized data, not a live SOL directory.
 
 Yes. All matching allow rules contribute roles, with duplicates assigned once.
 All conditions within each rule must match the same active assignment. Any
-matching deny blocks login. At a successful OIDC login, obsolete plugin-granted
-roles are removed and independently assigned roles are preserved. User profiles
+matching deny blocks login. At a successful OIDC login or session refresh, obsolete
+plugin-granted roles are removed and independently assigned roles are preserved. User profiles
 show both categories and allow authorized administrators to edit multiple manual roles.
 
 ## Can one mapping rule select multiple organizations, units, or SOL roles?
@@ -56,6 +69,25 @@ product's **SOL Access** tab to block guests and non-SOL accounts. Alternatively
 enable the global requirement under **WooCommerce > Settings > Products** for
 all products. Both switches are off by default. Cart items are revalidated after
 logout, so they cannot be checked out as a guest when sign-in is required.
+
+## Can other plugins use the SOL roles of a member?
+
+Yes, since 2.7.2. Other plugins and themes can check whether a user has a SOL
+role, or a role in an organization or unit, and can respond when the roles are
+updated. This needs the `roles` scope. See
+[Developer Integration](Developer-Integration#functions).
+
+## Can I use a two-factor plugin?
+
+Yes, with version 2.7.2 or later. This was tested with
+[Two-Factor](https://wordpress.org/plugins/two-factor/) 0.17.0. Members who use
+it also enter their code after signing in with SOL. Two-Factor then starts its
+own WordPress login, which differs from a normal SOL login:
+
+* Members go to their WordPress profile or the dashboard, not to the page set for after login.
+* The login lasts at most 2 days instead of 14, and can end when the browser is closed.
+* The login is not renewed automatically. Profile data and SOL roles are updated at the next login.
+* Logging out more than an hour after the login ends only the WordPress session, not the SOL session.
 
 ## Can parents or guardians sign in?
 

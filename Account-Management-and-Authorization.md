@@ -75,8 +75,9 @@ enabled in both Scouts Online and WordPress to receive role data.
 
 Every matching allow rule contributes a WordPress role; any matching deny blocks
 login. All conditions in each rule must match the same active SOL assignment.
-At each successful OIDC login, obsolete plugin-granted roles are removed and
-independently assigned roles are preserved. New unmatched users receive the
+At each successful OIDC login and [session refresh](OpenID-Connect#session-refresh),
+obsolete plugin-granted roles are removed and independently assigned roles are
+preserved. New unmatched users receive the
 WordPress default role; adding it alongside mapped roles is an opt-in plugin
 Settings option for new and existing users. Existing unmatched users receive no
 replacement role. Read [SOL Roles and Mapping](SOL-Roles-and-Mapping) for
@@ -84,7 +85,7 @@ setup, rule management, hierarchy matching, and the read-only user tester.
 
 WordPress capabilities remain local. Apply least privilege and avoid mapping to
 administrative roles without a reviewed policy. Custom integrations can use the
-documented actions in [[Developer Integration]], but must not assume ownership
+documented functions and actions in [[Developer Integration]], but must not assume ownership
 of the same role as the plugin.
 
 WooCommerce ordering restrictions are configured separately in
@@ -93,10 +94,12 @@ WooCommerce ordering restrictions are configured separately in
 ## Offboarding and access removal
 
 The managed website connection controls which organizations may authenticate.
-The plugin refreshes SOL assignments and applies role mapping at OIDC login;
-it does not continuously reconcile accounts or restrict ordinary WordPress
-password logins. Missing role claims retain stored assignments for inspection
-but make them unavailable for authorization.
+The plugin refreshes SOL assignments and applies role mapping at OIDC login and,
+when SOL issues refresh tokens, on the first visit after 24 hours. It does not
+continuously reconcile accounts or restrict ordinary WordPress password logins.
+At login, missing role claims retain stored assignments for inspection but make
+them unavailable for authorization. During a session refresh, available
+assignments stay in use, but the login is not renewed.
 Do not rely on provider changes alone for immediate offboarding.
 
 **Since 2.7.1:** when a completed SOL authentication flow is denied by
@@ -105,11 +108,18 @@ sessions and removes plugin-managed WordPress roles. Manual roles, the account,
 and its stored data remain. Cleanup failures are logged. This does not disable
 future password login or automatically delete the account.
 
+**Since 2.7.2:** a denied decision during a [session refresh](OpenID-Connect#session-refresh)
+has the same result. A session refresh also removes plugin-managed roles that no
+longer match.
+
 This is not SOL revocation monitoring. If SOL refuses authentication before
 returning a usable authorization code and UserInfo, the plugin cannot identify
-and clean up the account through this flow. A returning visitor with a valid
-WordPress cookie is not automatically sent through SOL again. Changes to
-mapping rules alone also do not immediately terminate existing sessions.
+and clean up the account through this flow. If SOL rejects a refresh token,
+automatic renewal stops, but the existing WordPress login continues until it
+expires. A returning visitor with a valid WordPress cookie is not automatically
+sent through the SOL login page again. Changes to mapping rules alone also do not
+immediately terminate existing sessions; they apply at the next login or session
+refresh.
 See [Login duration and returning visitors](OpenID-Connect#login-duration-and-returning-visitors).
 
 Establish an offboarding process that covers:

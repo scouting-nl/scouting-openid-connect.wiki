@@ -114,18 +114,23 @@ The failure is logged; it is not treated as an empty assignment list.
 Products with no organization/role selections do not depend on these reads,
 even when the sign-in requirement is enabled.
 
-With the `roles` scope enabled, missing role data or assignments not yet verified by
-a successful login after upgrading also block restricted products for signed-in
-customers. This includes deny-only restrictions, but not products requiring only
+With the `roles` scope enabled, role data that was missing at login, or assignments
+not yet verified by a successful login after upgrading, also block restricted
+products for signed-in customers. This includes deny-only restrictions, but not products requiring only
 SOL sign-in without assignment conditions. Stored records remain visible
 for inspection; they do not authorize purchases until synchronization succeeds.
+
+Missing or invalid role data during a [session refresh](OpenID-Connect#session-refresh)
+does not block customers. Their assignments stay in use if they were available
+before.
 
 The feature is not a product-visibility or content-protection system, does not
 cancel existing orders, and does not replace other WooCommerce purchase checks.
 Do not assume it governs custom ordering integrations that bypass the standard
 WooCommerce hooks.
 
-Data is refreshed on OIDC login, not on each checkout. An assignment can expire
+Data is refreshed on OIDC login and session refresh, not on each checkout. An
+assignment can expire
 based on its stored dates, but a provider-side reassignment is not known until
 synchronization occurs. Test ordering with representative customers, guests,
 variations, and a cart created before restrictions changed.

@@ -28,7 +28,8 @@ binding before correcting an access problem.
 
 ## Profile data
 
-The plugin updates normal WordPress profile fields on successful OIDC login:
+The plugin updates normal WordPress profile fields on successful OIDC login and
+[session refresh](OpenID-Connect#session-refresh):
 
 * `first_name`
 * `last_name`
@@ -39,7 +40,9 @@ The plugin updates normal WordPress profile fields on successful OIDC login:
 
 The display-name setting determines whether the full name, first name, or last
 name is used. The plugin retrieves claims from the provider UserInfo endpoint
-after validating the ID token and matching both `sub` values.
+after validating the ID token and matching both `sub` values. Changes made to
+these fields in WordPress, including the profile language, are replaced at the
+next login or session refresh.
 
 ## Optional personal data
 
@@ -58,10 +61,11 @@ needs. Profile fields displayed by the plugin are read-only because the provider
 is the source of those values.
 
 Users should update their information in [SOL 3 (mijn.scouting.nl)](https://mijn.scouting.nl/).
-Values are refreshed during OIDC sign-in, not continuously. Disabling an optional
+Values are refreshed during OIDC sign-in and session refresh, not continuously.
+Disabling an optional
 field stops refreshing its SOL metadata but does not erase previously stored
 values. For an enabled field, a blank SOL value clears the corresponding stored
-value at the next sign-in.
+value at the next sign-in or session refresh.
 
 ## WooCommerce synchronization
 
@@ -72,6 +76,9 @@ metadata:
 * First and last name: billing and shipping names.
 * Phone number: billing and shipping phone fields.
 * Address: billing and shipping address, postcode, city, and country fields.
+
+This happens at every OIDC login and session refresh. Changes that customers made
+to these WooCommerce fields themselves are then replaced by the SOL values.
 
 Stored phone and address values can still be copied even after their optional
 SOL storage settings are disabled. Those settings stop refreshing the SOL
@@ -89,13 +96,29 @@ the setting stops future synchronization; it does not remove values already
 written to WooCommerce fields. Include those fields in the site's retention and
 erasure process.
 
+## SOL tokens
+
+The plugin uses access tokens during a request and does not store them. It stores
+two other tokens for each browser session:
+
+| Token | Purpose | Kept |
+| --- | --- | --- |
+| ID token | Ends the SOL session when the user logs out of WordPress. | For as long as the WordPress session can last. Deleted at logout. |
+| Refresh token, when SOL issues one | [Session refresh](OpenID-Connect#session-refresh) | For at most 30 days after the last SOL login. Deleted at logout or when SOL rejects it. |
+
+Both are encrypted, and the database alone is not enough to read them. A copy of
+the ID token is also part of the one-hour login-flow data. See
+[Architecture](Architecture#other-persistent-storage).
+
 ## SOL assignments and product restrictions
 
 With the optional `roles` scope, the plugin stores synchronized organizations,
 parent relationships, organization units, role definitions, and user assignment
 start/end dates in five dedicated tables. Assignments link to WordPress user
-IDs. They are refreshed at OIDC login; a missing role graph retains existing
-data for inspection but marks it unavailable for authorization. A per-user
+IDs. They are refreshed at OIDC login and session refresh. At login, a missing
+role graph retains existing data for inspection but marks it unavailable for
+authorization. During a session refresh, available assignments stay in use until
+new role data has been saved. A per-user
 `scouting_oidc_roles_available` metadata flag records synchronization availability.
 A valid explicitly empty assignment list removes that user's previous
 assignments. Removing the optional `roles` scope disables authorization against
@@ -157,7 +180,7 @@ WordPress roles.
 Uninstalling the plugin removes:
 
 * Plugin options, including OIDC credentials, logging settings, and role-mapping rules.
-* Plugin discovery, JWKS, and session transients.
+* Plugin discovery, JWKS, login-flow, refresh token, and ID token transients.
 * Plugin-specific OIDC user metadata, including the managed-role tracking key.
 * The plugin log table and five SOL role-data tables.
 * WooCommerce product allowed and denied organization/role ID lists, their descendant-matching and require-both settings, and product/global SOL sign-in requirements.

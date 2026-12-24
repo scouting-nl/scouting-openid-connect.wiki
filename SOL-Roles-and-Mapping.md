@@ -1,7 +1,8 @@
 # SOL Roles and Mapping
 
 Available since **2.7.0**. SOL role synchronization, the Role Explorer, and
-role-mapping rules use information returned by Scouts Online during OIDC login.
+role-mapping rules use information returned by Scouts Online during OIDC login and
+[session refresh](OpenID-Connect#session-refresh).
 They are not a live directory of every organization or member in SOL.
 
 ## Enable role synchronization
@@ -24,11 +25,12 @@ continues to fail closed for configured assignment rules.
 
 The plugin stores organizations, parent relationships when supplied,
 organization units, role definitions, and dated assignments to WordPress users.
-The data is refreshed during OIDC login, not by opening an administrator page or
-on a background polling schedule.
+The data is refreshed during OIDC login and, when the connection issues refresh
+tokens, on a user's first visit after 24 hours. Opening an administrator page does
+not refresh it, and there is no background polling.
 
-A missing role graph preserves stored assignments for inspection but marks them
-unavailable for authorization. Without mapping rules, ordinary OIDC login still
+At login, a missing role graph preserves stored assignments for inspection but
+marks them unavailable for authorization. Without mapping rules, ordinary OIDC login still
 preserves independent roles; new users receive the WordPress default role and
 existing users receive no replacement role. With mapping rules, login is blocked until a
 fresh login successfully synchronizes the role graph. Restricted products also
@@ -44,9 +46,16 @@ freshness check, users must complete a fresh OIDC login before their assignments
 can authorize access. Failed synchronization does not revoke existing sessions,
 remove already assigned WordPress roles, or erase previously persisted data.
 
+A session refresh has no login to stop. If its role data is missing, invalid, or
+cannot be saved, assignments that were available stay in use and the user's
+WordPress roles do not change. The login is not renewed, and the plugin tries
+again on a visit after an hour. Without mapping rules, a login that never had role
+data is still renewed.
+
 **Since 2.7.1:** after fresh role synchronization, a denied local login decision
 invalidates the user's existing WordPress sessions and removes plugin-managed
-roles, preserving manual roles and the account. This is separate from failed
+roles, preserving manual roles and the account. Since 2.7.2, this also applies to
+a denied decision during a session refresh. This is separate from failed
 synchronization and does not detect SOL revocations in the background. See
 [Offboarding and access removal](Account-Management-and-Authorization#offboarding-and-access-removal).
 
@@ -67,9 +76,10 @@ dates; a start timestamp can therefore show the previous calendar date.
 
 Already stored assignments can expire without a new login for assignment-based
 checks, such as product restrictions. WordPress role removals still require a
-successful OIDC login. Provider-side changes are not known until synchronization
+successful OIDC login or session refresh. Provider-side changes are not known until synchronization
 occurs. Existing stored timestamps are not recalculated when the site's timezone
-changes or the plugin is updated; a fresh OIDC login resynchronizes the dates.
+changes or the plugin is updated; a fresh OIDC login or session refresh
+resynchronizes the dates.
 
 ## Browse the SOL Role Explorer
 
@@ -84,6 +94,10 @@ No assignments are shown until an organization is selected. The unit and role
 filters can remain **All**. Results show the organization, organization unit,
 SOL role, linked WordPress user, start date, and end date, with 50 assignments
 per page. Email addresses are not displayed.
+
+The number in brackets after an organization, unit, or role is its SOL ID. Other
+plugins and themes need these IDs to
+[check the SOL roles of a user](Developer-Integration#functions).
 
 The Explorer shows stored assignments, including dated assignments that may not
 currently be active. A row in the Explorer does not by itself prove that it
@@ -162,7 +176,8 @@ different order. Rapid repeat submissions are blocked in the editor; server-side
 checks also prevent duplicates with JavaScript disabled or across browser tabs.
 Different rules may still grant the same WordPress role, which is assigned once.
 
-All matching WordPress roles are reconciled on each successful OIDC login.
+All matching WordPress roles are reconciled on each successful OIDC login and
+session refresh.
 Previously plugin-granted roles that are no longer in the result are removed,
 including when assignments expire or mapping rules change. Other independently managed WordPress roles are
 retained, so a lower mapped role does not revoke a separate manually granted
@@ -183,9 +198,10 @@ for both new and existing users. This setting is **disabled by default**. It doe
 not give unmatched existing users a default role, and it never overrides a deny.
 The additional default role is deduplicated and tracked like other plugin-granted
 roles. Disabling the setting removes that plugin-owned role at the next successful
-login unless another matching rule still grants it. Independently assigned roles
+login or session refresh unless another matching rule still grants it. Independently assigned roles
 are always preserved. Save the setting with the Settings page's save button;
-changes take effect at the next successful OIDC login, not when saved.
+changes take effect at the next successful OIDC login or session refresh, not when
+saved.
 
 There is no separate default mapping rule or unmatched-user login-denial
 setting. Use explicit deny rules where needed.
@@ -193,11 +209,12 @@ setting. Use explicit deny rules where needed.
 Role mapping does not bypass provider authorization, identity binding, or
 **Allow new user accounts**. An existing account may be updated, or a new account
 created, before a deny decision stops login. A denied login does not delete the
-account. Ordinary WordPress password logins and existing authenticated sessions
-are not re-evaluated by these mapping rules. A denied or failed OIDC login does
-not reconcile WordPress roles. There is no background role refresh: provider
-revocation, expiry, and mapping changes affect assigned WordPress roles at the
-next successful OIDC login.
+account. Ordinary WordPress password logins are not re-evaluated by these mapping
+rules. Existing SOL sessions are re-evaluated only at a session refresh. A failed
+synchronization does not change WordPress roles; a denied decision removes
+plugin-managed roles. There is no background role refresh: provider revocation,
+expiry, and mapping changes affect assigned WordPress roles at the next successful
+OIDC login or session refresh.
 
 ## View and edit user roles
 

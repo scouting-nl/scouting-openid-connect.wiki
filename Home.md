@@ -24,7 +24,7 @@ shortcodes, operational logging, and Site Health checks.
 | Configure SOL role rules or inspect assignments | [SOL Roles and Mapping](SOL-Roles-and-Mapping) |
 | Restrict WooCommerce product ordering | [WooCommerce SOL Access](WooCommerce-SOL-Access) |
 | Plan a migration, backup, or recovery | [Migration, Backup and Recovery](Migration-Backup-and-Recovery) |
-| Extend the plugin in custom code | [Developer Integration](Developer-Integration) |
+| Use the plugin's hooks and functions in custom code | [Developer Integration](Developer-Integration) |
 | Check supported behavior and limitations | [FAQ and Known Limitations](FAQ-and-Known-Limitations) |
 | Work on the plugin code | [[Architecture]] |
 
@@ -48,14 +48,14 @@ before testing login.
 * [[Installation]] covers installing, activating, upgrading, and verifying the plugin.
 * [[Configuration]] is the administrator's configuration reference.
 * [[Shortcodes]] documents every public shortcode and attribute.
-* [[OpenID Connect]] explains the protocol integration, requested claims, token validation, logout, and proxy setup.
+* [[OpenID Connect]] explains the protocol integration, requested claims, token validation, session refresh, logout, and proxy setup.
 * [[Operations and Troubleshooting]] covers Site Health, logging, cron maintenance, and common recovery paths.
 * [Users, Privacy and Data Lifecycle](Users-and-Data-Lifecycle) explains stored claims, WooCommerce synchronization, retention, and uninstall behavior.
 * [Account Management and Authorization](Account-Management-and-Authorization) describes provisioning, WordPress roles, account binding, and offboarding.
 * [SOL Roles and Mapping](SOL-Roles-and-Mapping) covers the optional `roles` scope, synchronization, assignment dates, the Role Explorer, all-match rules, and user testing.
 * [WooCommerce SOL Access](WooCommerce-SOL-Access) explains product restrictions, descendant matching, combined conditions, and deny precedence.
 * [Migration, Backup and Recovery](Migration-Backup-and-Recovery) provides deployment and recovery runbooks.
-* [Developer Integration](Developer-Integration) documents stable plugin actions for custom integrations.
+* [Developer Integration](Developer-Integration) documents the hooks and functions that other plugins and themes can use.
 * [FAQ and Known Limitations](FAQ-and-Known-Limitations) answers common questions and names unsupported behavior.
 
 ## Support and security

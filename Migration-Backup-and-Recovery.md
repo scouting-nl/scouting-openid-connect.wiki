@@ -61,6 +61,9 @@ fail safely because state, nonce, code verifier, or session transients may no
 longer match. Start a new login rather than trying to reuse a redirect callback
 or browser URL from before the restore.
 
+Refresh tokens in the backup may already have been replaced. SOL then rejects them,
+and those users sign in with SOL again when their WordPress login expires.
+
 Then:
 
 1. Confirm the Client ID and Client Secret were restored correctly without displaying the secret.
@@ -79,6 +82,12 @@ Then:
 
 The saved secret is intentionally not displayed by WordPress. Leaving the Client
 Secret field empty while saving unrelated settings keeps the existing secret.
+
+A [session refresh](OpenID-Connect#session-refresh) also uses the saved Client
+Secret. While it does not match the provider's secret, users stay signed in but their
+logins are not renewed. The plugin tries again on a visit after an hour. Changing the
+Client ID or the scopes discards stored refresh tokens; users then sign in with SOL
+again when their WordPress login expires.
 
 ## Recovery when OIDC login fails
 

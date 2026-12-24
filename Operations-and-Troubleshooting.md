@@ -104,14 +104,36 @@ causes include:
 | Scouts Online role is not permitted | Inspect all matching saved rules under **SOL Role Mapping** using **Test a User**. Any matching deny blocks login regardless of order. |
 | Access level could not be updated | Check that the selected WordPress role still exists and review `roles` component logs for a mapping failure. |
 
+## Logins are not renewed automatically
+
+Automatic renewal is available since 2.7.2 and needs refresh tokens from SOL. See
+[Session refresh](OpenID-Connect#session-refresh).
+
+1. Confirm **Refresh Token** is selected for this website at [login.scouting.nl](https://login.scouting.nl/managed-websites).
+2. Have the user sign out and back in once. A login from before that change, or from before plugin version 2.7.2, has no refresh token.
+3. Wait at least 24 hours. Renewal happens on the first normal page visit after that, and stops 30 days after the last SOL login.
+4. Check whether a two-factor plugin asks the user for a code. Those logins are not renewed. See [Can I use a two-factor plugin?](FAQ-and-Known-Limitations#can-i-use-a-two-factor-plugin).
+5. Review the `auth` component in **Scouting OIDC > Logging** for `SOL session refresh did not renew the WordPress login`. The message ends with a code.
+
+| Code | Meaning |
+| --- | --- |
+| `invalid_grant` | SOL rejected the refresh token. The user signs in with SOL again when the WordPress login expires. |
+| `refresh_binding_unavailable` | The Client ID or the scopes changed after the login. The user signs in with SOL again when the WordPress login expires. |
+| `roles_sync_failed` | The role data was missing or invalid, or could not be saved. The plugin tries again after an hour. |
+| `roles_not_allowed` | A role-mapping deny rule ended the user's WordPress sessions. |
+| `refresh_token_exchange_failed` | SOL could not be reached or refused the request. Check the Client Secret if this continues. The plugin tries again after an hour. |
+
+A successful refresh is logged only as a debug entry. Turn on **Enable debug logs**
+and include the debug level in the Logging filters, which hide it by default.
+
 ## SOL assignments or role decisions look wrong
 
 1. Confirm `roles` is configured in both the managed website connection and WordPress scopes.
 2. Complete a fresh OIDC login; opening the Explorer or tester does not refresh provider data.
 3. Select an organization and **Filter** in the Role Explorer. Unit and role filters are optional; the Explorer includes stored dated assignments, not just active ones.
 4. Use **Test a User** with an exact WordPress username or user ID to inspect active stored assignments and every matching saved rule.
-5. Check assignment dates, deny conditions, organization ancestry, the site's WordPress default role, and the plugin Settings option to add the default role alongside mapped roles. Rule order does not affect authorization. Role removals occur at successful OIDC login, not in the background.
-6. Review the `roles` component in **Scouting OIDC > Logging**. Missing graphs preserve stored records but make assignments unavailable for authorization: configured mapping rules block login, and restricted products fail closed for signed-in users. Without mapping rules, ordinary login still works. Invalid graphs or failed synchronization writes stop OIDC login before role mapping. Enable the optional `roles` scope in both systems and complete a fresh successful login to restore authorization; this is also required after upgrading to the freshness check.
+5. Check assignment dates, deny conditions, organization ancestry, the site's WordPress default role, and the plugin Settings option to add the default role alongside mapped roles. Rule order does not affect authorization. Role removals occur at successful OIDC login or session refresh, not in the background.
+6. Review the `roles` component in **Scouting OIDC > Logging**. At login, missing graphs preserve stored records but make assignments unavailable for authorization: configured mapping rules block login, and restricted products fail closed for signed-in users. Without mapping rules, ordinary login still works. Invalid graphs or failed synchronization writes stop OIDC login before role mapping. During a session refresh, available assignments stay in use instead. Enable the optional `roles` scope in both systems and complete a fresh successful login to restore authorization; this is also required after upgrading to the freshness check.
 
 A default-role preview is not a guarantee of successful login; provider,
 identity-binding, and new-account checks still apply. See
@@ -158,5 +180,5 @@ When requesting help, provide:
 * Whether the site is behind a proxy, without sharing secrets or session cookies.
 * A redacted log export when support has asked for it.
 
-Never include a Client Secret, authorization code, access token, ID token, or
-session cookie in an issue, email, or chat message.
+Never include a Client Secret, authorization code, access token, refresh token, ID
+token, or session cookie in an issue, email, or chat message.

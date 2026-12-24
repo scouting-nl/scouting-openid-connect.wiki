@@ -15,8 +15,9 @@ Before you start, make sure your account has the `webmaster` role in
 5. Set the **Post Logout Redirect URI** to the same public URL unless the site uses a different approved destination.
 6. Choose the scopes the website needs. At minimum select `openid`, `membership`, `profile`, and `email`.
 7. Select the organizations that may log in. Enable suborganizations only when that access is intended.
-8. Enable the PKCE code challenge.
-9. Save the connection, open its details, and copy the Client ID, Client Secret, and selected scopes.
+8. Select **Use of PKCE (code challenge) is required**.
+9. Select **Refresh Token**. This is optional. Logins are then renewed when users visit the website, up to 30 days after their last SOL sign-in. Without it, profile data and SOL roles are only updated when a user signs in. No extra scope is needed. See [Session refresh](OpenID-Connect#session-refresh).
+10. Save the connection, open its details, and copy the Client ID, Client Secret, and selected scopes.
 
 The redirect URI must match the URL produced by WordPress exactly. Changes to
 the WordPress home URL, host name, scheme, or trailing slash require a matching

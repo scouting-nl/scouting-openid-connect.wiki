@@ -7,12 +7,14 @@ boundaries and the path a successful login takes.
 
 | Area | Responsibility |
 | --- | --- |
-| `Auth` | Renders the login option and handles the provider callback. |
-| `OpenIDConnectClient` | Builds authorization requests, exchanges codes, validates tokens, retrieves UserInfo, and builds logout URLs. |
+| `Auth` | Renders the login option, handles the provider callback, and refreshes active SOL sessions. |
+| `OpenIDConnectClient` | Builds authorization requests, exchanges codes and refresh tokens, validates tokens, retrieves UserInfo, and builds logout URLs. |
 | `Session` | Stores short-lived OIDC request data in WordPress transients, keyed by a secure session cookie. |
+| `RefreshSession` | Stores the encrypted refresh token and ID token for one WordPress browser session and limits automatic renewal to 30 days. |
 | `User` | Creates, updates, binds, and signs in WordPress users. |
 | `RolesDatabase` and `RolesSync` | Maintain five SOL graph tables and synchronize validated UserInfo role data. |
 | `RolesAuthorization` | Evaluates active assignments against every login-mapping rule, then reconciles all plugin-managed WordPress roles; any matching deny blocks login. |
+| `src/roles/functions.php` | Defines the functions that other plugins and themes can use. See [Developer Integration](Developer-Integration#functions). |
 | `RolesAdmin` and `RolesExplorer` | Provide mapping rules, user previews, contextual help, and read-only assignment browsing. |
 | `WooCommerceRestrictions` | Applies product allow/deny conditions to WooCommerce purchase and cart validation. |
 | `Settings` | Registers OIDC and general administrator settings. |
@@ -36,7 +38,7 @@ sequenceDiagram
     Browser->>WordPress: Redirect URI with code and state
     WordPress->>WordPress: Verify state and load nonce/verifier
     WordPress->>SOL: Token request with authorization code and verifier
-    SOL->>WordPress: ID token and access token
+    SOL->>WordPress: ID token, access token, and optional refresh token
     WordPress->>WordPress: Validate ID token signature and claims
     WordPress->>SOL: UserInfo request with access token
     SOL->>WordPress: User claims
@@ -44,8 +46,24 @@ sequenceDiagram
     WordPress->>WordPress: Synchronize optional SOL role graph
     WordPress->>WordPress: Evaluate all login rules and apply managed roles, or stop if denied
     WordPress->>WordPress: Set WordPress auth cookie for allowed login
+    WordPress->>WordPress: Store encrypted ID token and optional refresh token
+    WordPress->>WordPress: Run login actions, including those of other plugins
     WordPress->>Browser: Redirect after login
 ```
+
+## Session refresh flow
+
+When SOL issued a refresh token, the first normal page visit after 24 hours
+refreshes the session before the page is shown. A database lock per user prevents
+parallel requests from using the same refresh token twice. The plugin then:
+
+1. Exchanges the refresh token and immediately stores a replacement token if SOL sends one.
+2. Requests UserInfo and checks its `sub` against the subject bound to the account.
+3. Synchronizes SOL roles and applies role mapping.
+4. Updates the local profile.
+5. Renews the WordPress cookie. An earlier failure leaves the existing cookie unchanged; a denied decision ends the session.
+
+See [Session refresh](OpenID-Connect#session-refresh) for timing, limits, and failures.
 
 ## Request and session state
 
@@ -70,7 +88,8 @@ the provider's JWKS. It validates the issuer, audience, expiry, issued-at time,
 subject, and nonce before using any identity information.
 
 User profile data comes from the UserInfo endpoint only after the ID token is
-validated and the UserInfo `sub` matches the validated token subject.
+validated and the UserInfo `sub` matches the validated token subject. During a
+session refresh, `sub` must match the subject already bound to the account.
 
 ## Local account lifecycle
 
@@ -81,7 +100,7 @@ validated and the UserInfo `sub` matches the validated token subject.
 * When automatic account creation is enabled, a new WordPress account is created when no matching SOL member ID exists.
 * If the provider email already belongs to another WordPress account, the configured duplicate-email policy determines whether a plus-addressed email is used or login stops with an error.
 * Role synchronization and mapping happen after account creation/update and before sign-in. A deny can leave a created or updated account without completing login.
-* All matching allow rules contribute WordPress roles; any matching deny blocks OIDC login. New unmatched users receive the default role. Plugin Settings can optionally add it alongside mapped roles for new and existing users. Existing unmatched users receive no replacement role. Successful logins reconcile positively owned roles and preserve independent roles.
+* All matching allow rules contribute WordPress roles; any matching deny blocks OIDC login. New unmatched users receive the default role. Plugin Settings can optionally add it alongside mapped roles for new and existing users. Existing unmatched users receive no replacement role. Successful logins and session refreshes reconcile positively owned roles and preserve independent roles.
 
 See [General settings](Configuration#general-settings) for administrator-facing controls.
 
@@ -178,12 +197,14 @@ rejecting an otherwise valid role graph.
 | WordPress `options` table | Plugin configuration, including OIDC settings, role-mapping rules (`scouting_oidc_sol_role_mapping_rules`), and the global WooCommerce SOL sign-in requirement. Treat backups of options as sensitive because configuration includes credentials. |
 | WordPress `postmeta` table | Per-product WooCommerce SOL access settings, including allowed and denied organisation/role IDs and matching switches. Product metadata keys use the `_scouting_oidc_` prefix. |
 | `{prefix}scouting_oidc_logs` | Operational log rows: ID, optional WordPress and SOL user IDs, component, level, UTC timestamp, and message. Logs are retained according to the configured log-retention period. |
-| WordPress transients | Short-lived OIDC request state, nonce, PKCE verifier, redirect state, and ID token, with a one-hour lifetime. Transients may be held in the database or an external object cache. |
+| WordPress transients | Short-lived OIDC request state, nonce, PKCE verifier, redirect state, and ID token, with a one-hour lifetime. Since 2.7.2 also an encrypted refresh token, kept for at most 30 days, and an encrypted ID token for logout, kept for as long as the WordPress session can last. Their encryption key is derived from the browser's session token and the WordPress salts, so the database alone is not enough to read them. Transients may be held in the database or an external object cache. |
 
-The SOL role graph is refreshed at successful OIDC login. The user's assignment
-rows are replaced by the current assignment list; shared organisation, unit,
-and role records are upserted. A missing role graph preserves the stored rows
-but makes them unavailable for authorization. Deleting a WordPress user removes
+The SOL role graph is refreshed at successful OIDC login and session refresh.
+The user's assignment rows are replaced by the current assignment list; shared
+organisation, unit, and role records are upserted. At login, a missing role graph
+preserves the stored rows but makes them unavailable for authorization. During a
+session refresh, available rows stay in use until new role data has been saved.
+Deleting a WordPress user removes
 their assignment rows; shared graph rows may remain. Role-table schema upgrades
 are checked during plugin startup. See [Users, Privacy and Data Lifecycle](Users-and-Data-Lifecycle)
 for profile data, retention, deletion, and backup considerations.
@@ -199,11 +220,9 @@ registers the following public shortcodes:
 It also adds settings, support, shortcode, logging, SOL Role Explorer, and
 SOL Role Mapping screens under the **Scouting OIDC** administrator menu.
 WooCommerce products gain a **SOL Access** tab when WooCommerce is active.
-Login redirects run through the WordPress
-`wp_login` hook. OIDC account creation fires `scouting_oidc_user_register`;
-`scouting_oidc_wp_login` runs only if core login callbacks return without
-terminating the request. See the redirect limitation in
-[Developer Integration](Developer-Integration#available-actions).
+The login and logout redirects run after the `wp_login`, `scouting_oidc_wp_login`
+and `wp_logout` actions. Other plugins can use the hooks and functions in
+[Developer Integration](Developer-Integration#hooks).
 
 Role tables are checked for upgrades on `plugins_loaded`. User deletion removes the user's
 SOL assignments but preserves historical log entries. Product variations inherit

@@ -50,6 +50,23 @@ your deployment process is designed to manage it.
 The plugin retains settings and user mappings across normal upgrades. Do not
 delete the plugin unless you intend to remove its stored data as well.
 
+### Upgrading to 2.7.2
+
+Version 2.7.2 can renew logins automatically with SOL refresh tokens, and then also
+updates profile data and SOL roles between logins. This is optional; without it,
+logins keep working as before.
+
+1. Edit your managed website connection at [login.scouting.nl](https://login.scouting.nl/managed-websites) and select **Refresh Token**.
+2. Have users sign out and back in once. No extra scope or WordPress setting is needed.
+
+Read [Session refresh](OpenID-Connect#session-refresh) for the timing and limits.
+
+The login and logout redirects now wait for other plugins. If you use a plugin
+that does something at login or logout, test both after the update. With a
+two-factor plugin, members who use it are also asked for their code when they
+sign in with SOL. See
+[Can I use a two-factor plugin?](FAQ-and-Known-Limitations#can-i-use-a-two-factor-plugin).
+
 ### Upgrading to 2.7.0
 
 Version 2.7.0 adds SOL role mapping, the Role Explorer, and WooCommerce SOL Access.
